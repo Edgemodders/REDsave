@@ -10,6 +10,12 @@ How to keep it (the Edgemodders convention):
 
 ## Unreleased
 
+## 0.1.1 (2026-11-08)
+
+**Other**
+
+- No change to the extension. The release to Nexus Mods now runs through the Edgemodders tools' shared release tool, which also makes the new version the page's Primary file.
+
 ## 0.1.0 (2026-11-04)
 
 The first release, a preview.

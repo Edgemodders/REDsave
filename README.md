@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://edgemodders.github.io/REDsave/"><img src="docs/assets/brand/badges/docs.svg" alt="docs: read the docs"></a>
-  <img src="docs/assets/brand/badges/status.svg" alt="status: 0.1.0 released">
+  <img src="docs/assets/brand/badges/status.svg" alt="status: 0.1.1 released">
   <img src="docs/assets/brand/badges/game.svg" alt="game: Cyberpunk 2077">
   <img src="docs/assets/brand/badges/vscode.svg" alt="runs in: VS Code">
   <a href="LICENSE"><img src="docs/assets/brand/badges/license.svg" alt="license: MIT"></a>
@@ -19,7 +19,7 @@ A save game manager for Cyberpunk 2077, as a VS Code extension. Hundreds of save
 **[Docs](https://edgemodders.github.io/REDsave/)** &middot; [Design](docs/design.md) &middot; [Changelog](CHANGELOG.md) &middot; [Tests](docs/testing.md)
 
 > [!NOTE]
-> **Status: 0.1.0 released on 2026-11-04**, the first release (a preview), on the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=edgemodders.redsave), [Open VSX](https://open-vsx.org/extension/edgemodders/redsave) and [Nexus Mods](https://www.nexusmods.com/cyberpunk2077/mods/37205). It finds saves (search, filter chips, typed filters, groups by playthrough), keeps loadouts outside the game's save folder and swaps them in (a journal, undo, never while the game runs; Steam Cloud showed no errors in the tests), gives saves titles of your own that the game's Load Game shows, and starts the game with **Run Game**. Every phase, S0 to S4, passed its hand test; the plan is in [docs/design.md](docs/design.md), and how to use it in the [player guide](https://edgemodders.github.io/REDsave/guide.html).
+> **Status: 0.1.1 released on 2026-11-08** (no change to the extension; its release runs through the shared Edgemodders release tool), after the first release, 0.1.0 (a preview), on the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=edgemodders.redsave), [Open VSX](https://open-vsx.org/extension/edgemodders/redsave) and [Nexus Mods](https://www.nexusmods.com/cyberpunk2077/mods/37205). It finds saves (search, filter chips, typed filters, groups by playthrough), keeps loadouts outside the game's save folder and swaps them in (a journal, undo, never while the game runs; Steam Cloud showed no errors in the tests), gives saves titles of your own that the game's Load Game shows, and starts the game with **Run Game**. Every phase, S0 to S4, passed its hand test; the plan is in [docs/design.md](docs/design.md), and how to use it in the [player guide](https://edgemodders.github.io/REDsave/guide.html).
 
 ## Repo layout
 
