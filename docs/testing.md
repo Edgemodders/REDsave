@@ -264,7 +264,7 @@ REDsave 0.2.0. Install `redsave-0.2.0.vsix` over 0.1.1 (Extensions view, **...**
 
 0. Check the settings took: open the **Saves page**; its bottom line must start with `C:\Users\VYRAL\Saved Games\REDsave-test\saves`. In the side bar, **In the game** says "14 · Dogtown run", and **Loadouts** lists Dogtown run (in the game) and Saved on 2026-11-04 (46). Seeing Street Kid or Corpo Male V Saves means the Library Path is not in effect: stop and tell Claude.
 1. In the Saves view's **...** menu, **Clear Old Saves...**. The box asks how many of each playthrough's newest saves stay, with 10 filled in: type `3`, Enter.
-2. The question says "Move 10 old saves out of the game?": 10 of 14 move to Old saves, saved from one date to another, and the newest 3 of each of 2 playthroughs stay. Press **Move**. A notice says "Moved 10 saves to Old saves." In the side bar, In the game says 4, and **Old saves** is under Loadouts with 10.
+2. The question says "Move 10 old saves out of the game?": 10 of 14 move to Old saves, saved from one date to another, and up to the newest 3 of each of 2 playthroughs stay (one of them has a single save in the game, so 4 stay in all). Press **Move**. A notice says "Moved 10 saves to Old saves." In the side bar, In the game says 4, and **Old saves** is under Loadouts with 10.
 3. **...** menu, **Clear Old Saves...** again with `3`: a notice says there is nothing to clear.
 4. Right-click **Loadouts**, **Undo the Last Move**, **Undo**. In the game says 14 again, and Old saves 0.
 
