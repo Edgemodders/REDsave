@@ -6,9 +6,22 @@ How to keep it (the Edgemodders convention):
 
 - With each change a player would notice, add a line under **Unreleased**, in its group: **New**, **Changed**, **Fixed** or **Other**. One change per line. Leave out test-only changes.
 - Before a release, rename **Unreleased** to `## <version> (<date>)` and start a new empty **Unreleased** above it.
-- Links are full URLs, since the same text goes to GitHub and Nexus.
+- Links are full URLs.
+- Each released section has a short **Nexus summary** under its heading, written by hand in an HTML comment (GitHub, the Marketplace and the docs site hide it), because Nexus shows each line as one plain entry in a small field and cannot edit a posted changelog. Each line starts with `New:`, `Changed:`, `Fixed:`, `Removed:`, `Other:` or `Needs:`, has no markdown, at most 120 characters; at most 12 lines. `node tools/release-notes.mjs <version> --nexus` prints it with a Full changelog link, and stops when it is missing or breaks a rule; the release workflow uses it:
+
+  ```
+  <!-- nexus
+  New: one short line per change
+  -->
+  ```
 
 ## Unreleased
+
+<!-- nexus
+New: Clear Old Saves keeps each playthrough's newest saves in the game and moves the rest to an Old saves loadout
+New: Tools for AI assistants (MCP) to find, move, swap and clear saves, asking you before each move
+Changed: REDsave and an assistant never move saves at the same time
+-->
 
 ### New
 
@@ -20,6 +33,10 @@ How to keep it (the Edgemodders convention):
 - REDsave and an assistant never move saves at the same time: a move asked for while the other is moving is refused with a note saying so, and the side bar shows an assistant's changes by itself.
 
 ## 0.1.1 (2026-11-08)
+
+<!-- nexus
+Other: No change to the extension; released through the Edgemodders tools' shared release tool
+-->
 
 **Other**
 
