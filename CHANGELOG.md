@@ -21,6 +21,7 @@ How to keep it (the Edgemodders convention):
 New: Clear Old Saves keeps each playthrough's newest saves in the game and moves the rest to an Old saves loadout
 New: Tools for AI assistants (MCP) to find, move, swap and clear saves, asking you before each move
 Changed: REDsave and an assistant never move saves at the same time
+Fixed: Swap In's suggested name Saved on (date) used tomorrow's date late in the evening
 -->
 
 ### New
@@ -31,6 +32,10 @@ Changed: REDsave and an assistant never move saves at the same time
 ### Changed
 
 - REDsave and an assistant never move saves at the same time: a move asked for while the other is moving is refused with a note saying so, and the side bar shows an assistant's changes by itself.
+
+### Fixed
+
+- Swap In's suggested loadout name, "Saved on" with the date, took the date from UTC, so late in the evening (west of Greenwich) it named the next day. It is your own clock's date now, as are the dates REDsave writes elsewhere.
 
 ## 0.1.1 (2026-11-08)
 

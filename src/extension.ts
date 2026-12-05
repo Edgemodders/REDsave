@@ -18,6 +18,7 @@ import { resetTitle, setTitle, titleProblem } from "./titles";
 import { defaultLibraryPath, Library, within } from "./library";
 import { gameRunning, Place, planMove, planSwap, recover, runMove, undoPlan } from "./move";
 import { DEFAULT_KEEP, OLD_SAVES, oldSaves } from "./old";
+import { localDay } from "./day";
 import type { SaveRecord } from "./metadata";
 
 
@@ -376,7 +377,7 @@ export function activate(context: vscode.ExtensionContext): void {
     let outId = library.inGame;
     let outName = outId ? library.loadout(outId)?.name : undefined;
     if (!outId && gameSaves.length) {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = localDay();
       outName = await vscode.window.showInputBox({
         title: `Swap in ${l.name}`,
         prompt: `First, a loadout for the ${plural(gameSaves.length, "save")} in the game now: they move there, and come back when you swap it in.`,
@@ -534,7 +535,7 @@ export function activate(context: vscode.ExtensionContext): void {
     const day = (n: number) => new Date(n).toLocaleDateString();
     const detail = [
       `${plural(p.move.length, "save")} of ${game.length} move to ${OLD_SAVES}, saved from ${day(p.move[0].time)} to ${day(p.move[p.move.length - 1].time)}.`,
-      `The newest ${keep} of each of ${plural(p.playthroughs, "playthrough")} stay${p.protectedKept ? `, and ${plural(p.protectedKept, "point of no return or end game save")}` : ""}.`,
+      `Up to the newest ${keep} of each of ${plural(p.playthroughs, "playthrough")} stay${p.protectedKept ? `, and ${plural(p.protectedKept, "point of no return or end game save")}` : ""}.`,
       "Nothing is deleted, and Undo the Last Move puts them back.",
     ].join("\n");
     const ok = await vscode.window.showWarningMessage(`Move ${plural(p.move.length, "old save")} out of the game?`, { modal: true, detail }, "Move");

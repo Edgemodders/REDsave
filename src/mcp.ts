@@ -17,6 +17,7 @@ import { defaultLibraryPath, Library, within } from "./library";
 import { gameRunning, Place, planMove, planSwap, runMove, undoPlan, MovePlan } from "./move";
 import { lifePathLabel, playthroughsOf, questNameOf, search, SortKey, titleOf } from "./search";
 import { DEFAULT_KEEP, OLD_SAVES, oldSaves } from "./old";
+import { localDay } from "./day";
 import type { SaveRecord } from "./metadata";
 
 const args = process.argv.slice(2);
@@ -104,7 +105,7 @@ const numbersOf = (records: SaveRecord[]) => new Map([...playthroughsOf(records)
 
 function line(s: Session, r: SaveRecord): string {
   const d = new Date(r.time);
-  const when = `${d.toISOString().slice(0, 10)} ${d.toTimeString().slice(0, 5)}`;
+  const when = `${localDay(d)} ${d.toTimeString().slice(0, 5)}`;
   return `- ${titleOf(r, s.nameOf)} · ${KIND_NAMES[r.kind]} · ${s.placeName(r.where)} · ${when}${r.level !== undefined ? ` · level ${r.level}` : ""}`;
 }
 
@@ -239,7 +240,7 @@ server.registerTool(
       const oldest = p.move[0];
       const newest = p.move[p.move.length - 1];
       const text = p.move.length
-        ? `save_clear_old would move ${plural(p.move.length, "save")} of ${game.length} to the loadout ${OLD_SAVES}, keeping the newest ${keep ?? DEFAULT_KEEP} of each of ${plural(p.playthroughs, "playthrough")}${p.protectedKept ? ` and ${plural(p.protectedKept, "point of no return or end game save")}` : ""}. They were saved from ${new Date(oldest.time).toISOString().slice(0, 10)} to ${new Date(newest.time).toISOString().slice(0, 10)}.`
+        ? `save_clear_old would move ${plural(p.move.length, "save")} of ${game.length} to the loadout ${OLD_SAVES}, keeping up to the newest ${keep ?? DEFAULT_KEEP} of each of ${plural(p.playthroughs, "playthrough")}${p.protectedKept ? ` and ${plural(p.protectedKept, "point of no return or end game save")}` : ""}. They were saved from ${localDay(oldest.time)} to ${localDay(newest.time)}.`
         : `Nothing to move: no playthrough has more than ${keep ?? DEFAULT_KEEP} saves in the game.`;
       return { text, data: { move: p.move.length, kept: p.kept, playthroughs: p.playthroughs, oldestFirst: p.move.slice(0, 20).map((r) => line(s, r).slice(2)) } };
     })(),
@@ -295,7 +296,7 @@ server.registerTool(
       const gameSaves = s.records.filter((r) => r.where === "game");
       const incoming = s.records.filter((r) => r.where === id);
       let outId = s.lib.inGame;
-      if (!outId && gameSaves.length) outId = s.lib.create(out_name?.trim() || `Saved on ${new Date().toISOString().slice(0, 10)}`).id;
+      if (!outId && gameSaves.length) outId = s.lib.create(out_name?.trim() || `Saved on ${localDay()}`).id;
       const out: Place = { where: outId ?? "", dir: outId ? s.lib.dirOf(outId) : "", name: outId ? s.lib.loadout(outId)!.name : "" };
       const game: Place = { where: "game", dir: options.saves, name: "the game" };
       const plan = planSwap(gameSaves.map((r) => ({ dir: r.dir, where: r.where })), out, incoming.map((r) => ({ dir: r.dir, where: r.where })), game);

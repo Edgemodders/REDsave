@@ -7,6 +7,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import * as crypto from "node:crypto";
 import { takeLock } from "./lock";
+import { localDay } from "./day";
 
 export interface Loadout {
   id: string;
@@ -240,7 +241,7 @@ export class Library {
       const old = this.data.removed?.find((x) => x.id === id);
       let name = old?.name ?? (id.replace(/-[0-9a-f]{6}$/, "").replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) || id);
       if (this.data.loadouts.some((x) => x.name.toLowerCase() === name.toLowerCase())) name = `${name} (found again)`;
-      const note = `Listed again by REDsave on ${new Date().toISOString().slice(0, 10)}: its folder held saves but it was not in the list.`;
+      const note = `Listed again by REDsave on ${localDay()}: its folder held saves but it was not in the list.`;
       const l: Loadout = { id, name, notes: old?.notes ? `${old.notes}\n${note}` : note, created: old?.created ?? Date.now() };
       this.data.loadouts.push(l);
       this.data.removed = (this.data.removed ?? []).filter((x) => x.id !== id);

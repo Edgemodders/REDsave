@@ -7,7 +7,14 @@ import { oldSaves } from "../src/old";
 import { Library } from "../src/library";
 import { lockHolder, takeLock } from "../src/lock";
 import { planMove, runMove } from "../src/move";
+import { localDay } from "../src/day";
 import type { SaveRecord } from "../src/metadata";
+
+test("localDay is the day on the player's own clock, not UTC's", () => {
+  // 11:30 pm local on 9 December: UTC is already the 10th west of Greenwich.
+  assert.equal(localDay(new Date(2025, 11, 9, 23, 30)), "2025-12-09");
+  assert.equal(localDay(new Date(2026, 0, 1, 0, 5).getTime()), "2026-01-01");
+});
 
 let n = 0;
 function rec(over: Partial<SaveRecord>): SaveRecord {
