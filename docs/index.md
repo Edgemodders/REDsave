@@ -21,5 +21,6 @@ As of 2026-11-04. REDsave 0.1.0, the first release, is out. Each phase ends with
 | S2 Loadouts | S2a Library and Move done 2026-11-03 (REDsave 0.0.8); S2b Swap done 2026-11-03 (passed its hand test, Steam Cloud quiet, a renumbered save loads). REDsave 0.0.11 adds Run Game |
 | S3 Titles | S3a spike done 2026-11-03 (way A: a title in the save's metadata shows in the game); S3b Titles done 2026-11-04 (REDsave 0.0.12, passed its hand test) |
 | S4 First release | Done 2026-11-04: REDsave 0.1.0 on the VS Code Marketplace, Open VSX, GitHub and Nexus Mods (page 37205) |
+| S5 Assistants and old saves | Built 2026-12-04 in REDsave 0.2.0 (MCP tools for assistants, Clear Old Saves); awaiting its hand test |
 
 REDsave is not affiliated with CD Projekt RED. Source code and issues: [github.com/Edgemodders/REDsave](https://github.com/Edgemodders/REDsave)

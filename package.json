@@ -2,7 +2,7 @@
   "name": "redsave",
   "displayName": "REDsave",
   "description": "Save game manager for Cyberpunk 2077: search and filter your saves, keep sets of them outside the game and swap them in, and give saves your own titles.",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "publisher": "edgemodders",
   "preview": true,
   "pricing": "Free",
@@ -125,6 +125,18 @@
         "icon": "$(discard)"
       },
       {
+        "command": "redsave.clearOldSaves",
+        "title": "Clear Old Saves...",
+        "category": "REDsave",
+        "icon": "$(archive)"
+      },
+      {
+        "command": "redsave.mcpSetup",
+        "title": "Connect an Assistant (MCP)...",
+        "category": "REDsave",
+        "icon": "$(sparkle)"
+      },
+      {
         "command": "redsave.swapIn",
         "title": "Swap In",
         "category": "REDsave",
@@ -162,6 +174,16 @@
           "command": "redsave.undoMove",
           "when": "view == redsave.saves",
           "group": "loadouts@2"
+        },
+        {
+          "command": "redsave.clearOldSaves",
+          "when": "view == redsave.saves",
+          "group": "loadouts@3"
+        },
+        {
+          "command": "redsave.mcpSetup",
+          "when": "view == redsave.saves",
+          "group": "assistants@1"
         }
       ],
       "commandPalette": [
@@ -243,6 +265,12 @@
         }
       ]
     },
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "redsave.mcp",
+        "label": "REDsave"
+      }
+    ],
     "configuration": {
       "title": "REDsave",
       "properties": {
@@ -277,11 +305,13 @@
     "release:notes": "node tools/release-notes.mjs"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@types/node": "^24.0.0",
     "@types/vscode": "1.90.0",
     "@vscode/vsce": "^4.0.0",
     "esbuild": "^0.28.2",
     "ovsx": "^1.3.0",
-    "typescript": "~5.9.3"
+    "typescript": "~5.9.3",
+    "zod": "^4.6.7"
   }
 }

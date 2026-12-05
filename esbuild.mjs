@@ -21,6 +21,9 @@ const extension = {
   external: ["vscode"],
 };
 
+// The MCP server (S5) ships in the .vsix with the SDK bundled in, so it runs from any Node.
+const mcp = { ...extension, entryPoints: ["src/mcp.ts"], outfile: "dist/mcp.js", external: [] };
+
 const page = {
   ...common,
   platform: "browser",
@@ -42,5 +45,30 @@ const testBuild = {
 };
 
 if (tests) await esbuild.build(testBuild);
-else if (watch) await Promise.all([extension, page].map(async (o) => (await esbuild.context(o)).watch()));
-else await Promise.all([extension, page].map((o) => esbuild.build(o)));
+else if (watch) await Promise.all([extension, mcp, page].map(async (o) => (await esbuild.context(o)).watch()));
+else {
+  const [ext, server] = await Promise.all([esbuild.build({ ...extension, metafile: true }), esbuild.build({ ...mcp, metafile: true }), esbuild.build(page)]);
+  writeNotices([ext.metafile, server.metafile]);
+}
+
+/**
+ * ThirdPartyNotices.txt: the license of every npm package bundled into what the .vsix ships (the
+ * MCP server carries the MCP SDK and zod). Rewritten on every build.
+ */
+function writeNotices(metafiles) {
+  const pkgs = new Map();
+  for (const m of metafiles) {
+    for (const input of Object.keys(m.inputs)) {
+      const hit = /^(.*node_modules\/((?:@[^/]+\/)?[^/]+))\//.exec(input.replaceAll("\\", "/"));
+      if (hit) pkgs.set(hit[2], hit[1]);
+    }
+  }
+  const parts = ["REDsave includes third-party software. Their notices follow."];
+  for (const [name, dir] of [...pkgs].sort(([a], [b]) => a.localeCompare(b))) {
+    const meta = JSON.parse(fs.readFileSync(`${dir}/package.json`, "utf8"));
+    const file = fs.readdirSync(dir).find((f) => /^(licen[cs]e|copying)(\.|$)/i.test(f));
+    const text = file ? fs.readFileSync(`${dir}/${file}`, "utf8").trim() : `License: ${meta.license ?? "see the package"}`;
+    parts.push(`${name} ${meta.version}\n\n${text}`);
+  }
+  fs.writeFileSync("ThirdPartyNotices.txt", parts.join(`\n\n${"-".repeat(78)}\n\n`) + "\n");
+}

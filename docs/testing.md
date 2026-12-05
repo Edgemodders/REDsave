@@ -12,7 +12,9 @@ Last updated 2026-11-03.
 
 | Test | Kind | Phase | Last run | Result |
 |---|---|---|---|---|
-| [Type check, build and unit tests](#type-check-build-and-unit-tests) | Automated, also on GitHub (Check) | S0, S1 | 2026-11-03 | Pass, 18 tests |
+| [Type check, build and unit tests](#type-check-build-and-unit-tests) | Automated, also on GitHub (Check) | S0 to S5 | 2026-12-04 | Pass, 50 tests |
+| [S5 through the MCP server, on a scratch copy](#s5-through-the-mcp-server-on-a-scratch-copy) | By script, the MCP SDK's client, on a copy | S5 | 2026-12-04 | Pass, 29 checks |
+| [S5 Assistants and old saves](#s5-assistants-and-old-saves) | By hand, in VS Code and Claude Code, on the test copy | S5 | | Not run |
 | Release workflow, packaging only (no box ticked) | On GitHub, publishes nothing | S0 | 2026-11-03 | Pass: the .vsix and the Nexus zip as the run's artifact (run 41738195720) |
 | `listSaves` on the dev PC's save folder | By script, read only | S0 | 2026-11-03 | 970 saves in 137 ms, each with its metadata; 23 empty save folders left out |
 | [S1 on the dev PC's saves, outside VS Code](#s1-on-the-dev-pcs-saves-outside-vs-code) | By script, read only | S1 | 2026-11-03 | Pass |
@@ -30,7 +32,7 @@ Last updated 2026-11-03.
 
 | Build | Test |
 |---|---|
-| None | |
+| REDsave 0.2.0 | [S5 Assistants and old saves](#s5-assistants-and-old-saves) |
 
 The release gate: no release until every hand test of the changes since the last release has passed.
 
@@ -53,6 +55,7 @@ npm test
 | `test/swap.test.ts` | Empty save folders as free names, a swap without renaming the names that leave and its undo (the game's own files left alone, the loadout in the game set and put back), a swap that stops partway (the loadout in the game unchanged), a swap cut short finished at the next start |
 | `test/titles.test.ts` | A title in `trackedQuest` and the game's own in `userName` with one backup and the file's time kept, a second title keeping the game's own, a reset giving back the game's file byte for byte, a foreign `userName` left alone, `titleProblem`, REDsave showing and finding titles and quests' own names, `titled:` |
 | `test/setfield.test.ts` | One metadata field changed with every other byte kept (LF, no final newline, `60.0`, escaped quotes), a plain-text title shown by REDsave. (The spike's copies were tested in `test/titlespike.test.ts` until the spike's commands came out for S4) |
+| `test/old.test.ts` | Clear Old Saves' choice (the newest of each playthrough kept, oldest moved first, point of no return, end game and unreadable saves kept, saves with no playthrough as one, keep at least 1), two Library objects on one folder keeping each other's changes, `named`, the move lock (nested in one process, refused while another live process holds it, a stale one taken over, given back after a move) |
 | `test/move.test.ts` | The library (make, rename, notes, remove only when empty), nested folders kept apart, the next free number, plans (saves already there, taken names), a move by rename (every file, the files' times, the journal on disk), a move by copy (checked, times kept, the source removed after), no move while the game runs (but between loadouts), none when a save has gone, never overwriting, a move cut short finished, undo (old names first, new numbers for names taken since, no undo of an undo) |
 
 The tests use made-up metadata (`test/fixture.ts`), never a player's saves.
@@ -91,6 +94,21 @@ Run on 2026-11-03 on a copy of the 60 test saves in a scratch folder, with `user
 | A save made while that loadout is in | Stays with it: the next swap took 21 out |
 | Swap the other loadout back in, then undo | 61 moved in 94 ms; the undo put everything back, set the loadout in the game back, renamed nothing |
 | Every save accounted for | 61 of 61 |
+
+### S5 through the MCP server, on a scratch copy
+
+Run on 2026-12-04 with REDsave 0.2.0's `dist/mcp.js`: the MCP SDK's own client (`StdioClientTransport`) starts the server over stdio on a scratch copy of the 14 saves in `REDsave-test\saves`, with a scratch library and store (the session's scratchpad `s5/e2e.cjs`). **Pass, 29 checks.**
+
+| Check | Result |
+|---|---|
+| The tools | Seven; `save_move`, `save_swap`, `save_clear_old` and `save_undo` with the ask flag, the three reads read only with none; the server's instructions |
+| `save_search` | No words: all 14, newest first, each with dir, place and date; `kind:manual` 13; `-kind:manual` 1 |
+| `save_loadouts`, `save_old` | An empty library; `save_old` with keep 3: 10 of 14 would move, 2 playthroughs, and nothing moved |
+| Refusals | A loadout that is not there, an unknown save, `to` with `new_loadout`; a move while another process holds the lock ("REDsave is moving saves already (in VS Code)"); a library inside the save folder |
+| `save_move` | To a new loadout, one save named by path and by name moves once; `save_loadouts` sees it and the undo; `save_undo` puts it back, and is not undone itself |
+| `save_clear_old` | Moved the 10 `save_old` named into Old saves; then nothing left to clear; `where:oldsaves` finds them |
+| `save_swap` | By name in any case, the game's saves to a new loadout Current; swapping in the loadout in the game says so; the undo puts everything back |
+| Every save accounted for | Yes |
 
 ## Hand tests
 
@@ -237,3 +255,29 @@ REDsave 0.0.12, on your real save folder (both path settings empty), with the ga
 After the test, tell Claude which steps passed, and anything that looked wrong or unclear.
 
 **Result, 2026-11-04, REDsave 0.0.12:** all 7 steps passed as written: titles set, added to several saves and changed show in REDsave and in the game's Load Game, a titled save loads and plays, resets give the game's titles back, and nothing changes while the game runs.
+
+### S5 Assistants and old saves
+
+REDsave 0.2.0. Install `redsave-0.2.0.vsix` over 0.1.1 (Extensions view, **...**, **Install from VSIX...**). It runs on the test copy: in VS Code's settings (Ctrl+,, the **User** tab) set **REDsave: Saves Path** to `C:\Users\VYRAL\Saved Games\REDsave-test\saves` and **REDsave: Library Path** to `C:\Users\VYRAL\Saved Games\REDsave-test\library`. Part B needs Claude Code in a terminal. The game stays closed.
+
+**Part A: Clear Old Saves, in VS Code.**
+
+0. Check the settings took: open the **Saves page**; its bottom line must start with `C:\Users\VYRAL\Saved Games\REDsave-test\saves`. In the side bar, **In the game** says "14 · Dogtown run", and **Loadouts** lists Dogtown run (in the game) and Saved on 2026-11-04 (46). Seeing Street Kid or Corpo Male V Saves means the Library Path is not in effect: stop and tell Claude.
+1. In the Saves view's **...** menu, **Clear Old Saves...**. The box asks how many of each playthrough's newest saves stay, with 10 filled in: type `3`, Enter.
+2. The question says "Move 10 old saves out of the game?": 10 of 14 move to Old saves, saved from one date to another, and the newest 3 of each of 2 playthroughs stay. Press **Move**. A notice says "Moved 10 saves to Old saves." In the side bar, In the game says 4, and **Old saves** is under Loadouts with 10.
+3. **...** menu, **Clear Old Saves...** again with `3`: a notice says there is nothing to clear.
+4. Right-click **Loadouts**, **Undo the Last Move**, **Undo**. In the game says 14 again, and Old saves 0.
+
+**Part B: an assistant, in Claude Code.**
+
+5. In the Saves view's **...** menu, **Connect an Assistant (MCP)...**, then **Copy the Claude Code command**. Paste it in a PowerShell terminal and press Enter: "Added stdio MCP server redsave". Check that the command holds `REDsave-test`: it names the test folders.
+6. In the same terminal, start `claude` and type `/mcp`: **redsave** is connected, with 7 tools. Press Esc.
+7. Ask: "List my five newest saves, with their levels." Claude Code answers without asking you first (`save_search`).
+8. Ask: "How many saves would Clear old saves move if I keep 3 per playthrough?" It answers without asking: 10 of 14 (`save_old`).
+9. Ask: "Clear them." Claude Code asks you first (`save_clear_old`): allow it. It says 10 saves moved. Within a few seconds, with no Refresh, VS Code's side bar shows In the game 4 and Old saves 10.
+10. Ask: "Undo that." It asks first (`save_undo`): allow it. VS Code shows In the game 14 again, by itself.
+11. Ask: "Swap in Saved on 2026-11-04." It asks first (`save_swap`): allow it. VS Code shows In the game "46 · Saved on 2026-11-04", and Dogtown run 14. Then ask "Undo that" and allow it: Dogtown run is in the game again with 14.
+12. Quit Claude Code (`/exit`), and in the terminal run `claude mcp remove redsave`, since that entry points at the test copy.
+13. Empty both settings (Ctrl+,, search `redsave`, delete the text in **REDsave: Saves Path** and **REDsave: Library Path**). The Saves page's bottom line shows your real save folder again.
+
+After the test, tell Claude which steps passed and anything that looked wrong.

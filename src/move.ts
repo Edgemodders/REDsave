@@ -13,6 +13,7 @@ import * as path from "node:path";
 import * as crypto from "node:crypto";
 import { execFile } from "node:child_process";
 import type { Journal, Library, MoveItem } from "./library";
+import { takeLock } from "./lock";
 
 export interface Place {
   /** "game" or a loadout's id. */
@@ -161,6 +162,8 @@ export interface MoveOptions {
   /** A swap, or the undo of one: the loadout in the game before and after, set when it completes. */
   inGame?: { before: string | null; after: string | null };
   progress?: (done: number, total: number) => void;
+  /** Who moves, for the lock's message to the other side: "VS Code", "an assistant". */
+  who?: string;
 }
 
 export interface MoveResult {
@@ -173,6 +176,15 @@ export interface MoveResult {
 /** Runs a plan: the checks, the journal, then each folder. */
 export async function runMove(plan: MovePlan, lib: Library, opts: MoveOptions): Promise<MoveResult> {
   if (!plan.items.length) throw new Error("Nothing to move: the saves are there already");
+  const release = takeLock(lib.root, opts.who ?? "VS Code");
+  try {
+    return await runLocked(plan, lib, opts);
+  } finally {
+    release();
+  }
+}
+
+async function runLocked(plan: MovePlan, lib: Library, opts: MoveOptions): Promise<MoveResult> {
   if (opts.touchesGame && (await (opts.isGameRunning ?? gameRunning)())) throw new Error("Cyberpunk 2077 is running. Close the game first: REDsave moves saves into or out of the game's folder only while it is closed.");
   const notSaves = plan.items.filter((i) => !fs.existsSync(path.join(i.from, "sav.dat")));
   if (notSaves.length) throw new Error(`${notSaves.length} of the saves are not there any more (no sav.dat): ${notSaves.slice(0, 3).map((i) => path.basename(i.from)).join(", ")}. Refresh and try again.`);
@@ -212,15 +224,14 @@ export async function runMove(plan: MovePlan, lib: Library, opts: MoveOptions): 
       item.state = "failed";
       item.error = (err as Error).message;
       journal.state = "stopped";
-      lib.save();
+      lib.setJournal(journal);
       return { moved, journal, error: `${item.error}. ${moved} of ${journal.items.length} saves were moved before it; Undo puts them back.` };
     }
-    lib.save();
+    lib.setJournal(journal);
     opts.progress?.(moved, journal.items.length);
   }
   journal.state = "complete";
-  if (journal.inGame) lib.setInGame(journal.inGame.after);
-  else lib.save();
+  lib.finishJournal(journal, journal.inGame ? journal.inGame.after : undefined);
   return { moved, journal };
 }
 
@@ -232,6 +243,21 @@ export async function runMove(plan: MovePlan, lib: Library, opts: MoveOptions): 
 export function recover(lib: Library): { finished: number; failed: MoveItem[]; label: string } | undefined {
   const j = lib.journal;
   if (!j || j.state !== "running") return undefined;
+  // a move under way in another process is not cut short: leave it to finish
+  let release: () => void;
+  try {
+    release = takeLock(lib.root, "finishing a move cut short");
+  } catch {
+    return undefined;
+  }
+  try {
+    return finish(lib, j);
+  } finally {
+    release();
+  }
+}
+
+function finish(lib: Library, j: Journal): { finished: number; failed: MoveItem[]; label: string } {
   let finished = 0;
   const failed: MoveItem[] = [];
   for (const item of j.items) {
@@ -255,8 +281,7 @@ export function recover(lib: Library): { finished: number; failed: MoveItem[]; l
     }
   }
   j.state = failed.length ? "stopped" : "complete";
-  if (j.state === "complete" && j.inGame) lib.setInGame(j.inGame.after);
-  else lib.save();
+  lib.finishJournal(j, j.state === "complete" && j.inGame ? j.inGame.after : undefined);
   return { finished, failed, label: j.label };
 }
 

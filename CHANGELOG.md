@@ -10,6 +10,15 @@ How to keep it (the Edgemodders convention):
 
 ## Unreleased
 
+### New
+
+- **Clear Old Saves...** in the Saves view's ... menu: keeps the newest saves of each playthrough in the game (10 by default) and moves the rest to a loadout called Old saves, so the game's Load Game list is short again. Point of no return and end game saves stay. Undo puts them back.
+- Tools for AI assistants (MCP): `save_search`, `save_loadouts` and `save_old` to look, and `save_move`, `save_swap`, `save_clear_old` and `save_undo`, which Claude Code asks you about before each one. Agents inside VS Code get them with no setup; **Connect an Assistant (MCP)...** copies the command for Claude Code.
+
+### Changed
+
+- REDsave and an assistant never move saves at the same time: a move asked for while the other is moving is refused with a note saying so, and the side bar shows an assistant's changes by itself.
+
 ## 0.1.1 (2026-11-08)
 
 **Other**

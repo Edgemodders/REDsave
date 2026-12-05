@@ -47,6 +47,8 @@ The loadout in the game has a filled dot and "in the game" in the side bar, and 
 
 Every move asks once, with how many saves come from where. REDsave moves saves into or out of the game's folder only while the game is closed. Each move is written down before it starts: if VS Code closes partway, REDsave finishes it at the next start. A save whose folder name is taken where it goes gets the next free number; it loads as before.
 
+**Clear old saves.** The game keeps at most 20 autosaves and 10 quick saves, but every manual save stays in its Load Game list. In the Saves view's **...** menu, **Clear Old Saves...** keeps the newest saves of each playthrough in the game (10, or the number you type) and moves the rest to a loadout called **Old saves**. Point of no return and end game saves always stay. Nothing is deleted: **Undo the Last Move** puts them back, and the Old saves loadout keeps them for as long as you like.
+
 **Steam Cloud** syncs the game's save folder. REDsave says so once, the first time saves leave it. In REDsave's tests, saves moved out and back caused no sync error or conflict. While saves are in a loadout they are on your PC, in REDsave's library, but not in the game's folder that Steam copies.
 
 ## Titles of your own
@@ -59,6 +61,17 @@ Every move asks once, with how many saves come from where. REDsave moves saves i
 | Find titled saves | The **Your title** chip, or `titled:yes` |
 
 A title shows in the game's **Load Game** and in REDsave. REDsave writes it into the save's own metadata while the game is closed, and keeps the game's title in the save too, so a title can be taken off wherever the save goes. A title is plain text: its quest name stays in English whatever the game's language. Saving over a titled save in the game makes a new save with the game's title.
+
+## Ask an assistant
+
+REDsave has tools for an AI assistant such as Claude Code: it can find saves ("my newest Nomad saves above level 40") and move, swap or clear them for you.
+
+| To | Do |
+|---|---|
+| Use it from Claude Code | In the Saves view's **...** menu, **Connect an Assistant (MCP)...**, **Copy the Claude Code command**, and paste it in a terminal once |
+| Use it from an agent inside VS Code | Nothing to do: VS Code 1.101 and later give its agents REDsave's tools |
+
+Searching and looking need no permission. Every move, swap, clear or undo asks you first in Claude Code, and follows the same rules as REDsave itself: nothing is deleted, the game must be closed for moves into or out of its folder, and **Undo the Last Move** puts the last one back, whether you or the assistant made it. VS Code's side bar shows an assistant's changes by itself.
 
 ## Run the game
 

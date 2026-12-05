@@ -17,6 +17,7 @@ import { isTitled, playthroughLabel, playthroughsOf, questNameOf, titleOf } from
 import { resetTitle, setTitle, titleProblem } from "./titles";
 import { defaultLibraryPath, Library, within } from "./library";
 import { gameRunning, Place, planMove, planSwap, recover, runMove, undoPlan } from "./move";
+import { DEFAULT_KEEP, OLD_SAVES, oldSaves } from "./old";
 import type { SaveRecord } from "./metadata";
 
 
@@ -210,7 +211,14 @@ export function activate(context: vscode.ExtensionContext): void {
 
   /** Lists again loadout folders with saves that are not in the list, and says so. */
   const adopt = () => {
-    const found = library.adopt();
+    let found: ReturnType<Library["adopt"]>;
+    try {
+      found = library.adopt();
+    } catch (err) {
+      // a move under way elsewhere holds the library: the next look finds them
+      log.appendLine(`Did not look for loadouts to list again: ${(err as Error).message}`);
+      return;
+    }
     for (const f of found) log.appendLine(`Listed again: ${f.loadout.name} (${library.dirOf(f.loadout.id)}, ${plural(f.items, "item")})`);
     if (found.length) void vscode.window.showInformationMessage(`REDsave found ${found.map((f) => `${f.loadout.name} (${plural(f.items, "save")})`).join(", ")} again and lists ${found.length === 1 ? "it" : "them"} under Loadouts: ${found.length === 1 ? "its folder holds" : "their folders hold"} saves.`);
   };
@@ -239,6 +247,33 @@ export function activate(context: vscode.ExtensionContext): void {
     });
   };
   const watch = () => index.watch(savesPath(), () => scan());
+
+  /**
+   * library.json changed: an assistant moved saves through REDsave's MCP server, or another VS Code
+   * window did. Read the library again and show it. Our own writes land here too: a cheap scan.
+   */
+  let libWatcher: fs.FSWatcher | undefined;
+  let libTimer: NodeJS.Timeout | undefined;
+  const watchLibrary = () => {
+    libWatcher?.close();
+    libWatcher = undefined;
+    try {
+      fs.mkdirSync(library.root, { recursive: true });
+      libWatcher = fs.watch(library.root, (_e, file) => {
+        if (file && !/^library\.json$/i.test(String(file))) return;
+        clearTimeout(libTimer);
+        libTimer = setTimeout(() => {
+          if (busy) return;
+          library.reload();
+          adopt();
+          scan();
+        }, 700);
+      });
+      libWatcher.on("error", () => (libWatcher = undefined));
+    } catch {
+      // no library folder: nothing to watch
+    }
+  };
 
   /** Asks where to (unless given), confirms with the counts, and moves. */
   async function moveSaves(dirs: string[], target: string | undefined, query: string): Promise<void> {
@@ -290,7 +325,7 @@ export function activate(context: vscode.ExtensionContext): void {
     let result: Awaited<ReturnType<typeof runMove>>;
     try {
       result = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: label, cancellable: false }, (p) =>
-        runMove(plan, library, { label, touchesGame, undoOf, inGame, progress: (done, total) => p.report({ message: `${done} of ${total}`, increment: 100 / total }) }),
+        runMove(plan, library, { label, touchesGame, undoOf, inGame, who: "in VS Code", progress: (done, total) => p.report({ message: `${done} of ${total}`, increment: 100 / total }) }),
       );
     } catch (err) {
       busy = false;
@@ -477,6 +512,45 @@ export function activate(context: vscode.ExtensionContext): void {
     else void vscode.window.showInformationMessage(`${what}. ${mode === "reset" ? "They show the game's title again." : "The game's Load Game shows the new title."}`);
   }
 
+  /**
+   * S5, Clear Old Saves...: keeps the newest saves of each playthrough in the game's folder and moves
+   * the rest to the "Old saves" loadout (oldSaves in old.ts), in one move that Undo puts back.
+   */
+  async function clearOldSaves(): Promise<void> {
+    if (busy) return void vscode.window.showWarningMessage("REDsave is moving saves already. Wait for it to finish.");
+    const problem = placesProblem();
+    if (problem) return void vscode.window.showErrorMessage(problem);
+    const game = records.filter((r) => r.where === "game");
+    const keepText = await vscode.window.showInputBox({
+      title: "Clear old saves",
+      prompt: `How many of each playthrough's newest saves stay in the game? The rest move to the loadout ${OLD_SAVES}. Point of no return and end game saves always stay.`,
+      value: String(DEFAULT_KEEP),
+      validateInput: (v) => (/^\d+$/.test(v.trim()) && Number(v) >= 1 && Number(v) <= 500 ? undefined : "A whole number from 1 to 500"),
+    });
+    if (keepText === undefined) return;
+    const keep = Number(keepText.trim());
+    const p = oldSaves(game, keep);
+    if (!p.move.length) return void vscode.window.showInformationMessage(`Nothing to clear: no playthrough has more than ${plural(keep, "save")} in the game.`);
+    const day = (n: number) => new Date(n).toLocaleDateString();
+    const detail = [
+      `${plural(p.move.length, "save")} of ${game.length} move to ${OLD_SAVES}, saved from ${day(p.move[0].time)} to ${day(p.move[p.move.length - 1].time)}.`,
+      `The newest ${keep} of each of ${plural(p.playthroughs, "playthrough")} stay${p.protectedKept ? `, and ${plural(p.protectedKept, "point of no return or end game save")}` : ""}.`,
+      "Nothing is deleted, and Undo the Last Move puts them back.",
+    ].join("\n");
+    const ok = await vscode.window.showWarningMessage(`Move ${plural(p.move.length, "old save")} out of the game?`, { modal: true, detail }, "Move");
+    if (ok !== "Move") return;
+    if (!(await steamOk())) return;
+    let target: string;
+    try {
+      target = library.named(OLD_SAVES).id;
+    } catch (err) {
+      return void vscode.window.showErrorMessage((err as Error).message);
+    }
+    const place = placeOf(target);
+    const plan = planMove(p.move.map((r) => ({ dir: r.dir, where: r.where })), place);
+    await runAndReport(plan, `Clear old saves: ${plural(plan.items.length, "save")} to ${place.name}`, true);
+  }
+
   async function newLoadout(suggested?: string): Promise<string | undefined> {
     const problem = placesProblem();
     if (problem) return void vscode.window.showErrorMessage(problem);
@@ -550,6 +624,9 @@ export function activate(context: vscode.ExtensionContext): void {
       }
     }),
     vscode.commands.registerCommand("redsave.undoMove", () => undo()),
+    vscode.commands.registerCommand("redsave.clearOldSaves", () => clearOldSaves()),
+    vscode.commands.registerCommand("redsave.mcpSetup", () => mcpSetup(context)),
+    ...registerMcp(context),
     vscode.commands.registerCommand("redsave.swapIn", (arg: unknown) => {
       const id = idOf(arg);
       if (id) void swapIn(id);
@@ -559,13 +636,14 @@ export function activate(context: vscode.ExtensionContext): void {
         library = new Library(libraryPath());
         for (const t of tabs.values()) t.close();
         adopt();
+        watchLibrary();
       }
       if (e.affectsConfiguration("redsave.savesPath") || e.affectsConfiguration("redsave.libraryPath")) {
         scan();
         watch();
       }
     }),
-    { dispose: () => (index.unwatch(), names.stop()) },
+    { dispose: () => (index.unwatch(), names.stop(), libWatcher?.close(), clearTimeout(libTimer)) },
   );
 
   // A move cut short last time is finished before anything else.
@@ -578,6 +656,56 @@ export function activate(context: vscode.ExtensionContext): void {
   adopt();
   scan();
   watch();
+  watchLibrary();
+}
+
+// ---- S5, MCP: REDsave for assistants ------------------------------------------------------------
+
+function mcpArgs(context: vscode.ExtensionContext): string[] {
+  return [path.join(context.extensionPath, "dist", "mcp.js"), "--saves", savesPath(), "--library", libraryPath(), "--store", context.globalStorageUri.fsPath];
+}
+
+/**
+ * Registers the server with VS Code's own MCP support (1.101 and later), so the agents VS Code hosts
+ * see REDsave's tools with no setup. VS Code's binary runs it as Node. Older VS Code: nothing.
+ */
+function registerMcp(context: vscode.ExtensionContext): vscode.Disposable[] {
+  const lm = (vscode as unknown as { lm?: { registerMcpServerDefinitionProvider?: (id: string, p: unknown) => vscode.Disposable } }).lm;
+  const Def = (vscode as unknown as { McpStdioServerDefinition?: new (label: string, command: string, args: string[], env: Record<string, string>, version?: string) => unknown }).McpStdioServerDefinition;
+  if (!lm?.registerMcpServerDefinitionProvider || !Def) return [];
+  const changed = new vscode.EventEmitter<void>();
+  const version = (context.extension.packageJSON as { version: string }).version;
+  return [
+    changed,
+    lm.registerMcpServerDefinitionProvider("redsave.mcp", {
+      onDidChangeMcpServerDefinitions: changed.event,
+      provideMcpServerDefinitions: () => [new Def("REDsave", process.execPath, mcpArgs(context), { ELECTRON_RUN_AS_NODE: "1" }, version)],
+    }),
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration("redsave")) changed.fire();
+    }),
+  ];
+}
+
+/** "REDsave: Connect an Assistant (MCP)...": the one line Claude Code needs, or a JSON entry for other clients. */
+async function mcpSetup(context: vscode.ExtensionContext): Promise<void> {
+  const args = mcpArgs(context);
+  const claude = `claude mcp add redsave -- node ${args.map((a) => `"${a}"`).join(" ")}`;
+  const jsonEntry = JSON.stringify({ redsave: { command: "node", args } }, null, 2);
+  const inVsCode = (vscode as unknown as { lm?: { registerMcpServerDefinitionProvider?: unknown } }).lm?.registerMcpServerDefinitionProvider
+    ? "Agents inside this VS Code already see REDsave's tools."
+    : "This VS Code is older than 1.101, so agents inside it do not see MCP servers.";
+  const picked = await vscode.window.showQuickPick(
+    [
+      { label: "$(terminal) Copy the Claude Code command", description: "claude mcp add redsave ...", detail: "Paste it in a terminal once. Claude Code then has save_search, save_move and the rest.", action: "claude" },
+      { label: "$(json) Copy a JSON entry", description: "for other MCP clients", detail: "The server entry for a client's MCP settings file.", action: "json" },
+    ],
+    { title: "REDsave: Connect an Assistant (MCP)", placeHolder: inVsCode },
+  );
+  if (!picked) return;
+  await vscode.env.clipboard.writeText(picked.action === "claude" ? claude : jsonEntry);
+  void vscode.window.showInformationMessage(picked.action === "claude" ? "Copied. Paste it in a terminal, then ask Claude Code to find a save." : "Copied the JSON entry for the server.");
+  log.appendLine(`MCP: ${claude}`);
 }
 
 export function deactivate(): void {}

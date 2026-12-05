@@ -6,6 +6,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import * as crypto from "node:crypto";
+import { takeLock } from "./lock";
 
 export interface Loadout {
   id: string;
@@ -62,11 +63,32 @@ export class Library {
   private data: LibraryFile = { format: 1, inGame: null, loadouts: [] };
 
   constructor(readonly root: string) {
+    this.reload();
+  }
+
+  /**
+   * Reads library.json again: another process (VS Code's REDsave, or the MCP server an assistant
+   * runs) may have changed it. Every change below reads it first, under the move lock.
+   */
+  reload(): void {
     try {
       const d = JSON.parse(fs.readFileSync(this.file, "utf8"));
       if (d?.format === 1) this.data = { format: 1, inGame: d.inGame ?? null, loadouts: d.loadouts ?? [], journal: d.journal, removed: d.removed ?? [] };
     } catch {
       // no library yet: made at the first loadout
+    }
+  }
+
+  /** A change: under the move lock, on the file as it is now, then written. */
+  private change<T>(fn: () => T): T {
+    const release = takeLock(this.root, "changing the library");
+    try {
+      this.reload();
+      const r = fn();
+      this.save();
+      return r;
+    } finally {
+      release();
     }
   }
 
@@ -104,13 +126,19 @@ export class Library {
 
   /** Which loadout the game's saves belong to (a swap sets it). */
   setInGame(id: string | null): void {
-    this.data.inGame = id;
-    this.save();
+    this.change(() => (this.data.inGame = id));
   }
 
   setJournal(j: Journal | undefined): void {
-    this.data.journal = j;
-    this.save();
+    this.change(() => (this.data.journal = j));
+  }
+
+  /** A move's end: its journal, and the loadout in the game when the move was a swap. */
+  finishJournal(j: Journal, inGame?: string | null): void {
+    this.change(() => {
+      this.data.journal = j;
+      if (inGame !== undefined) this.data.inGame = inGame;
+    });
   }
 
   private checkName(name: string, except?: string): string {
@@ -123,29 +151,41 @@ export class Library {
 
   /** A new, empty loadout. Its folder's name is made from its name, so it can be found by hand. */
   create(name: string): Loadout {
+    return this.change(() => this.make(name));
+  }
+
+  private make(name: string): Loadout {
     const n = this.checkName(name);
     const slug = n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "loadout";
     const id = `${slug}-${crypto.randomBytes(3).toString("hex")}`;
     fs.mkdirSync(this.dirOf(id), { recursive: true });
     const l = { id, name: n, notes: "", created: Date.now() };
     this.data.loadouts.push(l);
-    this.save();
     return l;
   }
 
   rename(id: string, name: string): void {
-    const l = this.need(id);
-    l.name = this.checkName(name, id);
-    this.save();
+    this.change(() => {
+      const l = this.need(id);
+      l.name = this.checkName(name, id);
+    });
   }
 
   setNotes(id: string, notes: string): void {
-    this.need(id).notes = notes.trim();
-    this.save();
+    this.change(() => (this.need(id).notes = notes.trim()));
+  }
+
+  /** The loadout with this name (any case), made when there is none. */
+  named(name: string): Loadout {
+    return this.change(() => this.data.loadouts.find((l) => l.name.toLowerCase() === name.trim().toLowerCase()) ?? this.make(name));
   }
 
   /** Removes an empty loadout and its empty folder. Anything in the folder stops it: nothing is deleted. */
   remove(id: string): void {
+    this.change(() => this.drop(id));
+  }
+
+  private drop(id: string): void {
     const l = this.need(id);
     const dir = this.dirOf(id);
     let entries: string[] = [];
@@ -164,7 +204,6 @@ export class Library {
     this.data.loadouts = this.data.loadouts.filter((x) => x.id !== id);
     if (this.data.inGame === id) this.data.inGame = null;
     this.data.removed = [l, ...(this.data.removed ?? []).filter((x) => x.id !== id)].slice(0, 50);
-    this.save();
   }
 
   /**
@@ -175,6 +214,10 @@ export class Library {
    * loadouts listed again, with how many items their folders hold.
    */
   adopt(): { loadout: Loadout; items: number }[] {
+    return this.change(() => this.find());
+  }
+
+  private find(): { loadout: Loadout; items: number }[] {
     let dirs: string[] = [];
     try {
       dirs = fs.readdirSync(path.join(this.root, "loadouts"), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
@@ -203,7 +246,6 @@ export class Library {
       this.data.removed = (this.data.removed ?? []).filter((x) => x.id !== id);
       found.push({ loadout: l, items });
     }
-    if (found.length) this.save();
     return found;
   }
 

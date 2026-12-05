@@ -325,6 +325,31 @@ Limits: a title is plain text, so the quest's name in it stays in English (REDbr
 
 Checked on 2026-11-03: 43 unit tests; on a scratch copy of a real save, a title changed two lines, kept the file's time, and a reset gave back the game's file byte for byte.
 
+## Assistants and old saves (S5)
+
+Chosen by the owner on 2026-12-04 from the Later list. The first idea, clearing old **autosaves**, does little: the game keeps at most 20 autosaves and 10 quick saves and deletes the oldest itself, while the dev PC's folder holds 926 manual saves. So the owner chose **Clear Old Saves** over every kind.
+
+| Part | What |
+|---|---|
+| Clear Old Saves... | Keeps the newest saves of each playthrough in the game's folder (10 by default, asked each time) and moves the rest to the loadout **Old saves**, made when missing. Point of no return and end game saves always stay; saves with an unreadable metadata file stay too. One move: Undo the Last Move puts them back |
+| MCP tools | REDsave for an assistant, as EDGEdeck's: `save_search` (REDsave's search words), `save_loadouts` and `save_old` (what a clear would move) read only; `save_move`, `save_swap`, `save_clear_old` and `save_undo` carry the ask flag, so Claude Code asks the player before each one |
+| One move at a time | VS Code and the server move saves in the same library from two processes. A move holds `move.lock` in the library's folder; every change to `library.json` reads it again under that lock, so neither side writes over the other's change |
+
+### S5: built
+
+REDsave 0.2.0, built on 2026-12-04, awaiting the owner's hand test ([Tests](testing.html), "S5 Assistants and old saves").
+
+| Where | What |
+|---|---|
+| `src/old.ts` | `oldSaves(gameSaves, keep)`: per playthrough (saves with no playthrough id count as one), all but the newest `keep`, oldest first; point of no return and end game saves and unreadable ones left out |
+| `src/lock.ts` | `takeLock(root, who)`: `move.lock` with the holder's process id and who it is ("in VS Code", "for an assistant"), made with `wx` so only one taker wins; nested in one process; a lock whose process is gone, or an hour old, is taken over |
+| `src/library.ts` | `reload()`; every change (`create`, `rename`, `setNotes`, `remove`, `adopt`, `setInGame`, `setJournal`, `finishJournal`) reads the file again under the lock first; `named(name)` finds a loadout by name or makes it |
+| `src/move.ts` | `runMove` holds the lock for the whole move and writes the journal through `setJournal`; `recover` finishes a move cut short only when it can take the lock, so it never finishes another process's move under way |
+| `src/mcp.ts` | The server (stdio, the MCP SDK and zod bundled into `dist/mcp.js`): `--saves`, `--library`, `--store` (or `REDSAVE_SAVES`, `REDSAVE_LIBRARY`, `REDSAVE_STORE`; defaults: the game's folder, `Saved Games\REDsave`, VS Code's storage for REDsave). Each call reads the library and the saves afresh, with its own index cache (`mcp-index.json`) and the names VS Code read (`names-en-us.json`); it never starts REDbridge. Saves are named by their folder path, or a folder name only one save has |
+| `src/extension.ts` | **Clear Old Saves...** and **Connect an Assistant (MCP)...** in the view's ... menu; the server registered for the agents VS Code hosts (`mcpServerDefinitionProviders`, VS Code 1.101 and later); a watcher on `library.json` reads the library again and refreshes after an assistant's move |
+
+Checked on 2026-12-04: 50 unit tests; the MCP SDK's own client on a scratch copy of 14 saves, 29 checks (every tool, the ask flags, a clear and its undo, a swap and its undo, a move refused while another process holds the lock, a library inside the save folder refused, every save accounted for).
+
 ## Phases
 
 Each phase ends with a hand test by the owner.
@@ -336,7 +361,8 @@ Each phase ends with a hand test by the owner.
 | S2 Loadouts | The library, swap, moving a selection of saves to a loadout, undo, the journal, the game-running check, the Steam Cloud test |
 | S3 Titles | S3a the spike (ways A and B on copies), then S3b titles in REDsave and in the game by the way chosen |
 | S4 First release | 0.1.0 on the Marketplace, Open VSX and Nexus Mods, after every hand test |
-| Later, not agreed | Copies of saves, perhaps by hard link ("Later: copies by hard link"); MCP tools for assistants (`save_search` read only, swaps asking first, as EDGEdeck's); a save loadout paired with an EDGEdeck mod loadout; notes, tags and favourites; comparing two saves' facts; clearing old autosaves into a loadout; a REDnode window in the game |
+| S5 Assistants and old saves | MCP tools for assistants and Clear Old Saves (chosen by the owner on 2026-12-04) |
+| Later, not agreed | Copies of saves, perhaps by hard link ("Later: copies by hard link"); a save loadout paired with an EDGEdeck mod loadout; notes, tags and favourites (perhaps shared with Save Manager for REDnode's folders); comparing two saves' facts. A REDnode window in the game is Save Manager for REDnode (REDnode's app pack, released 2026-12-01) |
 
 ## Decisions and open questions
 
