@@ -63,6 +63,10 @@ The same as REDnode's:
 - Add every new page to `nav` in `docs/_config.yml`. `docs/changelog.md` is made from `CHANGELOG.md` by the workflow: never commit it.
 - The banner, social image, Nexus picture, icon and badges come from `tools/brand/` (`render.ps1`). Update the status badge in `badges.py` when the phase changes, then render again.
 
+## Current Tests (the owner's page)
+
+The owner's word of 2026-12-14 (EDGEweb's CLAUDE.md, "Current Tests pages", has the full rule): the session that works on this repo keeps one private claude.ai artifact, **Current Tests: REDnode, REDagent, EDGEhack, REDsave** (https://claude.ai/artifact/1CR7zTjn7YxDEK7LcmMg95, slug `01980bd8-a3d5-41d3-bd01-9616c27632d0`), with a heading per tool. It holds only the hand tests ready for the owner to run now (built, and deployed where the game is needed), each with its build and app versions, request numbers, dashboard ref, a "Before:" line and numbered steps (Do / Should see; a look step is **Look:** with one yes/no question), plus a count and an "Updated" date. Republish it in the same turn a test is deployed, passes, fails or changes its steps; a passed test comes off, and a tool with none says so. Its steps match `docs/testing.md` and the dashboard entry, whose `currentTests` field holds the page's address.
+
 ## Dashboard (EDGEweb)
 
 The platform dashboard at https://edgemodders.ai/dashboard.html draws one file in the EDGEweb repo, `docs/assets/dashboard/status.js` (plain JSON after the equals sign, one object per tool under `tools`). The owner and a managing session read it to see every tool's state, so REDsave's entry is kept current by the session that works on REDsave.
