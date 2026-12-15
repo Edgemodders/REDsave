@@ -9,8 +9,8 @@
 [center][color=#f6b26b][size=3][i]This is an early preview release.[/i][/size][/color][/center]
 [line]
 
-[quote][size=4][b][color=#fcee0a]STATUS: PREVIEW, THE FIRST RELEASE[/color][/b][/size]
-Tested by hand on a library of nearly a thousand saves: finding saves, loadouts and swaps (with Steam Cloud on, which showed no sync errors), titles in the game's own Load Game, and Run Game. New features land in small updates.
+[quote][size=4][b][color=#fcee0a]STATUS: PREVIEW, 0.2.0[/color][/b][/size]
+Tested by hand on a library of nearly a thousand saves: finding saves, loadouts and swaps (with Steam Cloud on, which showed no sync errors), titles in the game's own Load Game, Run Game, clearing old saves, and the tools for AI assistants. New features land in small updates.
 [b]This is not a game mod.[/b] It is an extension for VS Code, so install it there (steps below), not with Vortex. The quickest way is straight from the [url=https://marketplace.visualstudio.com/items?itemName=Edgemodders.redsave]VS Code Marketplace[/url] or [url=https://open-vsx.org/extension/edgemodders/redsave]Open VSX[/url]; the file here is the same extension.[/quote]
 [img]https://staticdelivery.nexusmods.com/mods/3333/images/37205/37205-1793790440-1143989366.png[/img]
 
@@ -32,8 +32,14 @@ Keep sets of saves outside the game's save folder: one per playthrough, one for 
 
 Moves are careful: never while the game runs, nothing deleted, every move written down first and finished if VS Code closes partway, and [b]Undo the Last Move[/b] puts the saves back.
 
+[size=4][b][color=#19f3ff]Clear old saves[/color][/b][/size]
+The game never removes your manual saves, so its Load Game list only grows. [b]Clear Old Saves...[/b] keeps the newest saves of each playthrough in the game (10, or the number you type) and moves the rest to a loadout called Old saves. Point of no return and end game saves stay, nothing is deleted, and Undo puts them back.
+
 [size=4][b][color=#19f3ff]Titles of your own[/color][/b][/size]
 Call a save "Clampdown: Takemura alive" instead of only its quest name, and see it in the game's own [b]Load Game[/b] too. [b]Add to titles...[/b] tags several saves at once, and [b]Reset title[/b] gives the game's title back. The game's title stays inside the save, so it can always be put back.
+
+[size=4][b][color=#19f3ff]Ask an assistant (optional)[/color][/b][/size]
+REDsave has tools for an AI assistant such as Claude Code: ask for "my newest Nomad saves above level 40", or have it move, swap or clear saves for you. It looks without asking, and asks you before every move. [b]Connect an Assistant (MCP)...[/b] copies the one command it needs.
 
 [size=4][b][color=#19f3ff]Run the game[/color][/b][/size]
 The play button at the top of REDsave's side bar starts the game, through [url=https://www.nexusmods.com/cyberpunk2077/mods/35420]EDGEdeck[/url] when it is installed, so your mod changes deploy first.

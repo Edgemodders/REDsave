@@ -17,6 +17,8 @@ How to keep it (the Edgemodders convention):
 
 ## Unreleased
 
+## 0.2.0 (2026-12-15)
+
 <!-- nexus
 New: Clear Old Saves keeps each playthrough's newest saves in the game and moves the rest to an Old saves loadout
 New: Tools for AI assistants (MCP) to find, move, swap and clear saves, asking you before each move

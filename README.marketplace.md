@@ -12,9 +12,15 @@ Keep sets of saves outside the game's save folder: one per playthrough, one for 
 
 Moves are careful: never while the game runs, nothing deleted, every move written down first and finished if VS Code closes partway, and **Undo the Last Move** puts the saves back.
 
+**Clear Old Saves...** keeps the newest saves of each playthrough in the game (10, or the number you type) and moves the rest to a loadout called **Old saves**, so the game's Load Game list is short again. Point of no return and end game saves stay.
+
 ## Titles of your own
 
 **Set title...** gives a save a title, such as "Clampdown: Takemura alive", shown in the game's own Load Game and in REDsave. **Add to titles...** adds the same text to several saves at once, and **Reset title** gives the game's title back.
+
+## Ask an assistant
+
+Tools for an AI assistant such as Claude Code: it finds saves ("my newest Nomad saves above level 40"), and moves, swaps or clears them, asking you before each one. Agents inside VS Code 1.101 and later get them with no setup; **Connect an Assistant (MCP)...** copies the command for Claude Code.
 
 ## And
 
