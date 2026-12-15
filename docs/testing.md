@@ -14,7 +14,7 @@ Last updated 2026-11-03.
 |---|---|---|---|---|
 | [Type check, build and unit tests](#type-check-build-and-unit-tests) | Automated, also on GitHub (Check) | S0 to S5 | 2026-12-04 | Pass, 50 tests |
 | [S5 through the MCP server, on a scratch copy](#s5-through-the-mcp-server-on-a-scratch-copy) | By script, the MCP SDK's client, on a copy | S5 | 2026-12-04 | Pass, 29 checks |
-| [S5 Assistants and old saves](#s5-assistants-and-old-saves) | By hand, in VS Code and Claude Code, on the test copy | S5 | | Not run |
+| [S5 Assistants and old saves](#s5-assistants-and-old-saves) | By hand, in VS Code and Claude Code, on the test copy | S5 | 2026-12-15 | **Passed**, all 14 steps (REDsave 0.2.0) |
 | Release workflow, packaging only (no box ticked) | On GitHub, publishes nothing | S0 | 2026-11-03 | Pass: the .vsix and the Nexus zip as the run's artifact (run 41738195720) |
 | `listSaves` on the dev PC's save folder | By script, read only | S0 | 2026-11-03 | 970 saves in 137 ms, each with its metadata; 23 empty save folders left out |
 | [S1 on the dev PC's saves, outside VS Code](#s1-on-the-dev-pcs-saves-outside-vs-code) | By script, read only | S1 | 2026-11-03 | Pass |
@@ -30,9 +30,7 @@ Last updated 2026-11-03.
 
 ## Waiting for a hand test
 
-| Build | Test |
-|---|---|
-| REDsave 0.2.0 | [S5 Assistants and old saves](#s5-assistants-and-old-saves) |
+None.
 
 The release gate: no release until every hand test of the changes since the last release has passed.
 
@@ -281,5 +279,7 @@ REDsave 0.2.0. Install `redsave-0.2.0.vsix` over 0.1.1 (Extensions view, **...**
 13. Empty both settings (Ctrl+,, search `redsave`, delete the text in **REDsave: Saves Path** and **REDsave: Library Path**). The Saves page's bottom line shows your real save folder again.
 
 After the test, tell Claude which steps passed and anything that looked wrong.
+
+**Result, 2026-12-15:** passed by the owner, all 14 steps (0 to 13), in the installed VS Code with REDsave 0.2.0. Checked after it: both REDsave settings empty again, no `redsave` entry left in Claude Code, and the test folder back at its 14 saves.
 
 **Script run, night of 2026-12-04, by EDGEweb's session (not the owner's hand test):** REDsave 0.2.0 (fb39de8's .vsix) in a scratch VS Code profile, on a copy of the test folders on another drive (its journal's two paths pointed at the copy first, so an Undo could not reach the original). Steps 0 to 4 as expected in VS Code. Steps 5 to 12 through a script MCP client on `dist\mcp.js` with the extension's own arguments, not Claude Code, so Claude Code's questions were not seen: 7 tools, the three read-only ones marked so; steps 7 to 11 as expected, the side bar following each move by itself (after the swap, a few seconds late). Step 13 not run (it would read the owner's real folder). Seen: the question gave the oldest save's day as 12/9/2025 and the server 2025-12-10 (the server used UTC's day; fixed in be00279, the .vsix rebuilt as 0.2.0); "the newest 3 of each" read oddly with 4 left (one playthrough has a single save; now "up to the newest 3"). Rerun of steps 2 and 8 the same night on the rebuilt .vsix (be00279): both give the oldest day as 9 December 2025 ("12/9/2025" and "2025-12-09") and say "up to the newest 3"; `save_search`'s time is local (18:03, the Saves page's 6:03 PM), its JSON `saved` field stays UTC on purpose. Swap In's suggested name was not seen (it shows only when the game's saves belong to no loadout). The owner's hand test is still to run.
