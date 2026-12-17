@@ -102,6 +102,8 @@ jobs:
         run: |
           node tools/release-notes.mjs "${VERSION}" --out "${RUNNER_TEMP}/notes.md"
           node tools/release-notes.mjs "${VERSION}" --nexus --out "${RUNNER_TEMP}/nexus-notes.txt"
+          # Nothing about a paid service on Nexus (the owner, 2026-12-17).
+          node tools/nexus-words.mjs nexus/description.bbcode "${RUNNER_TEMP}/nexus-notes.txt"
 
       # Before anything is built or published: a README whose status line or status badge does not
       # name the version stops a release here.
