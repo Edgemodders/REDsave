@@ -111,7 +111,7 @@ app.innerHTML = `
   <div id="help" class="help"></div>
   <div id="chips" class="chips"></div>
   <div class="tally"><span id="count"></span><span id="sel"></span>
-    <button id="all" class="link">Select all</button><button id="none" class="link">Clear selection</button><button id="reveal" class="link">Show in folder</button><button id="titleSel" class="link"></button><button id="untitleSel" class="link">Reset titles</button><button id="move" class="act"></button>
+    <button id="all" class="link">Select all</button><button id="none" class="link">Clear selection</button><button id="reveal" class="link">Show in folder</button><button id="titleSel" class="link"></button><button id="untitleSel" class="link">Reset titles</button><button id="move" class="act main"></button>
   </div>
 </header>
 <main><section id="list" tabindex="0"></section><aside id="details"></aside></main>
@@ -260,8 +260,8 @@ function loadoutHtml(): string {
   }
   const state = loadout.inGame
     ? `<span class="ingame" title="Its saves are in the game's save folder, and the saves you make go to it">In the game</span>`
-    : `<button id="swapIn" class="act" title="The game's saves go to the loadout they belong to, and this loadout's saves come in">Swap in</button>`;
-  return `<div class="lbar"><h1>${esc(loadout.name)}</h1><span class="dim">${loadout.count} saves · ${gb(loadout.bytes)}</span>${state}<button id="addSaves" class="act">Add saves...</button></div>${notes}`;
+    : `<button id="swapIn" class="act main" title="The game's saves go to the loadout they belong to, and this loadout's saves come in">Swap in</button>`;
+  return `<div class="lbar"><h1>${esc(loadout.name)}</h1><span class="dim">${loadout.count} saves · ${gb(loadout.bytes)}</span>${state}<button id="addSaves" class="act main">Add saves...</button></div>${notes}`;
 }
 
 function tally(): void {
@@ -459,3 +459,11 @@ window.addEventListener("message", (e) => {
 });
 
 vscode.postMessage({ type: "ready" });
+
+// Each click shows on its button for 0.1 s, a script's too (EDGEfx's buttons.css).
+document.addEventListener('click', (e) => {
+  const b = (e.target as Element | null)?.closest('button');
+  if (!b || b.disabled) return;
+  b.classList.add('hit');
+  setTimeout(() => b.classList.remove('hit'), 100);
+}, true);

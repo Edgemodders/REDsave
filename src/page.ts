@@ -170,6 +170,7 @@ export class SavesPage {
     const nonce = crypto.randomBytes(16).toString("base64");
     const script = webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, "dist", "page.js"));
     const style = webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, "media", "page.css"));
+    const buttons = webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, "media", "buttons.css"));
     const csp = [`default-src 'none'`, `img-src ${webview.cspSource}`, `style-src ${webview.cspSource}`, `script-src 'nonce-${nonce}'`].join("; ");
     return `<!doctype html>
 <html lang="en">
@@ -178,6 +179,7 @@ export class SavesPage {
 <meta http-equiv="Content-Security-Policy" content="${csp}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="${style}">
+<link rel="stylesheet" href="${buttons}">
 <title>Saves</title>
 </head>
 <body>
