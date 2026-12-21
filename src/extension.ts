@@ -13,7 +13,8 @@ import { SaveIndex } from "./index";
 import { Names } from "./names";
 import { findGame, launchTarget } from "./game";
 import { SavesPage } from "./page";
-import { isTitled, playthroughLabel, playthroughsOf, questNameOf, titleOf } from "./search";
+import { isTitled, playthroughLabel, playthroughsOf, questNameOf, search, titleOf } from "./search";
+import { filterWords, FilterNode, narrow } from "./viewfilter";
 import { resetTitle, setTitle, titleProblem } from "./titles";
 import { defaultLibraryPath, Library, within } from "./library";
 import { gameRunning, Place, planMove, planSwap, recover, runMove, undoPlan } from "./move";
@@ -69,9 +70,17 @@ class LoadoutItem extends vscode.TreeItem {
   }
 }
 
+/** What the view's Search and Filter hold now (the EDGE rule for side bar views, 2026-12-20). */
+const viewState = { search: "", filter: "" };
+const SEARCH_ROWS = 200;
+
 class SavesView implements vscode.TreeDataProvider<vscode.TreeItem> {
   private readonly changed = new vscode.EventEmitter<void>();
   readonly onDidChangeTreeData = this.changed.event;
+  private kids = new Map<vscode.TreeItem, vscode.TreeItem[]>();
+  /** Why the view is empty, for the tree view's message: the search, the filter, both, or nothing. */
+  emptyBecause: "" | "search" | "filter" | "filter-hits" | "both" = "";
+  hits = 0;
 
   refresh(): void {
     this.changed.fire();
@@ -82,66 +91,128 @@ class SavesView implements vscode.TreeDataProvider<vscode.TreeItem> {
   }
 
   getChildren(parent?: vscode.TreeItem): vscode.TreeItem[] {
-    const open = (query: string) => ({ command: "redsave.openPage", title: "Open", arguments: [query] });
+    if (parent) return this.kids.get(parent) ?? [];
+    this.kids = new Map();
+    const words = filterWords(viewState.filter);
+    const all = this.build(words.length > 0);
+    // The Saves page row is an action, not something the view lists: the filter leaves it.
+    const action = all[0]?.name === "\u0000page" ? all[0] : undefined;
+    const kept = narrow(action ? all.slice(1) : all, words);
+    // Which of the two emptied a list: the search found nothing, the filter hid every row (or every
+    // save the search found), or both.
+    const searchKept = kept.some((n) => n.name === "Search");
+    this.emptyBecause = "";
+    if (!kept.length) this.emptyBecause = viewState.search && this.hits === 0 ? "both" : "filter";
+    else if (viewState.search && this.hits === 0) this.emptyBecause = "search";
+    else if (viewState.search && words.length && !searchKept) this.emptyBecause = "filter-hits";
+    const out = action && kept.length ? [action, ...kept] : kept;
+    const walk = (nodes: FilterNode<vscode.TreeItem>[]) => {
+      for (const n of nodes) {
+        if (n.children) {
+          this.kids.set(n.item, n.children.map((c) => c.item));
+          walk(n.children);
+        }
+      }
+    };
+    walk(out);
+    return out.map((n) => n.item);
+  }
+
+  /** The whole tree, small enough to build at once: the search's hits, the game's saves, the loadouts. */
+  private build(filtering: boolean): FilterNode<vscode.TreeItem>[] {
+    // A filter opens every branch it keeps, under ids of their own so VS Code takes the new state.
+    const open = (expanded: boolean) => (filtering || expanded ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed);
+    const idOf = (id: string) => (filtering ? `${id}~filtered` : id);
+    const page = (query: string) => ({ command: "redsave.openPage", title: "Open", arguments: [query] });
     const game = records.filter((r) => r.where === "game");
-    if (parent?.id === "playthroughs") {
-      return [...playthroughsOf(game).values()]
-        .sort((a, b) => a.number - b.number)
-        .map((p) => {
-          const item = new vscode.TreeItem(playthroughLabel(p));
-          item.description = String(p.count);
-          item.iconPath = new vscode.ThemeIcon("person");
-          item.command = open(`where:game playthrough:${p.number}`);
-          return item;
-        });
-    }
-    if (parent?.id === "loadouts") {
-      return library.loadouts.map((l) => {
-        const item = new LoadoutItem(l.id, l.name);
-        const n = countIn(l.id);
-        item.id = `loadout:${l.id}`;
-        item.description = library.inGame === l.id ? `${n} · in the game` : String(n);
-        item.tooltip = new vscode.MarkdownString(`**${l.name}**: ${plural(n, "save")}${l.notes ? `\n\n${l.notes}` : ""}`);
-        item.iconPath = new vscode.ThemeIcon(library.inGame === l.id ? "circle-filled" : "save-all");
-        item.contextValue = library.inGame === l.id ? "redsave.loadout.ingame" : "redsave.loadout";
-        item.command = { command: "redsave.openLoadout", title: "Open", arguments: [l.id] };
-        return item;
-      });
-    }
-    if (parent?.id === "game") {
-      const counts = new Map<SaveKind, number>();
-      for (const r of game) counts.set(r.kind, (counts.get(r.kind) ?? 0) + 1);
-      const kinds = [...counts].map(([kind, n]) => {
-        const item = new vscode.TreeItem(KIND_NAMES[kind]);
-        item.description = String(n);
-        item.iconPath = new vscode.ThemeIcon("save");
-        item.command = open(`where:game kind:${KIND_WORDS[kind]}`);
-        return item;
-      });
-      const pts = new vscode.TreeItem("Playthroughs", vscode.TreeItemCollapsibleState.Collapsed);
-      pts.id = "playthroughs";
-      pts.iconPath = new vscode.ThemeIcon("history");
-      return [...kinds, pts];
-    }
-    if (parent) return [];
+    const nodes: FilterNode<vscode.TreeItem>[] = [];
+    this.hits = 0;
+
     // No game saves and no loadouts: the view shows its welcome text.
-    if (!records.length && !library.loadouts.length) return [];
-    const page = new vscode.TreeItem("Open the Saves page");
-    page.iconPath = new vscode.ThemeIcon("search");
-    page.description = plural(records.length, "save");
-    page.command = open("");
-    const inGame = new vscode.TreeItem("In the game", vscode.TreeItemCollapsibleState.Expanded);
-    inGame.id = "game";
+    if (!records.length && !library.loadouts.length) return nodes;
+
+    const pageRow = new vscode.TreeItem("Open the Saves page");
+    pageRow.iconPath = new vscode.ThemeIcon("browser");
+    pageRow.description = plural(records.length, "save");
+    pageRow.command = page("");
+    nodes.push({ name: "\u0000page", item: pageRow });
+
+    if (viewState.search) {
+      const nameOf = (k?: string) => (k ? names.known[k] ?? undefined : undefined);
+      const places = Object.fromEntries(library.loadouts.map((l) => [l.id, l.name]));
+      const found = search(records, viewState.search, nameOf, "newest", places).records;
+      this.hits = found.length;
+      const row = new vscode.TreeItem(`Search: ${viewState.search}`, vscode.TreeItemCollapsibleState.Expanded);
+      row.id = idOf(`search:${viewState.search}`);
+      row.iconPath = new vscode.ThemeIcon("search");
+      row.description = found.length ? plural(found.length, "save") : "no save matches";
+      row.tooltip = "The search's hits stay here until Clear the Search. Filter narrows them.";
+      row.command = page(viewState.search);
+      const children: FilterNode<vscode.TreeItem>[] = found.slice(0, SEARCH_ROWS).map((r) => {
+        const title = titleOf(r, nameOf);
+        const item = new vscode.TreeItem(title);
+        item.description = `${placeName(r.where)} · ${new Date(r.time).toLocaleDateString()}${r.level ? ` · level ${r.level}` : ""}`;
+        item.tooltip = `${title}\n${r.name}`;
+        item.iconPath = new vscode.ThemeIcon("save");
+        item.command = page(viewState.search);
+        return { name: `${title} ${r.name}`, item };
+      });
+      if (found.length > SEARCH_ROWS) {
+        const more = new vscode.TreeItem(`${found.length - SEARCH_ROWS} more on the Saves page`);
+        more.iconPath = new vscode.ThemeIcon("ellipsis");
+        more.command = page(viewState.search);
+        children.push({ name: "more", item: more });
+      }
+      nodes.push({ name: "Search", item: row, children });
+    }
+
+    const counts = new Map<SaveKind, number>();
+    for (const r of game) counts.set(r.kind, (counts.get(r.kind) ?? 0) + 1);
+    const kinds: FilterNode<vscode.TreeItem>[] = [...counts].map(([kind, n]) => {
+      const item = new vscode.TreeItem(KIND_NAMES[kind]);
+      item.description = String(n);
+      item.iconPath = new vscode.ThemeIcon("save");
+      item.command = page(`where:game kind:${KIND_WORDS[kind]}`);
+      return { name: KIND_NAMES[kind], item };
+    });
+    const pts = [...playthroughsOf(game).values()]
+      .sort((a, b) => a.number - b.number)
+      .map((p) => {
+        const item = new vscode.TreeItem(playthroughLabel(p));
+        item.description = String(p.count);
+        item.iconPath = new vscode.ThemeIcon("person");
+        item.command = page(`where:game playthrough:${p.number}`);
+        return { name: playthroughLabel(p), item };
+      });
+    const ptsRow = new vscode.TreeItem("Playthroughs", open(false));
+    ptsRow.id = idOf("playthroughs");
+    ptsRow.iconPath = new vscode.ThemeIcon("history");
+    const inGame = new vscode.TreeItem("In the game", open(true));
+    inGame.id = idOf("game");
     inGame.iconPath = new vscode.ThemeIcon("game");
     inGame.description = `${game.length} · ${library.inGame ? library.loadout(library.inGame)?.name : "not in a loadout yet"}`;
     inGame.tooltip = `The saves in the game's save folder: ${savesPath()}`;
-    inGame.command = open("where:game");
-    const loadouts = new vscode.TreeItem("Loadouts", vscode.TreeItemCollapsibleState.Expanded);
-    loadouts.id = "loadouts";
+    inGame.command = page("where:game");
+    nodes.push({ name: "In the game", item: inGame, children: [...kinds, { name: "Playthroughs", item: ptsRow, children: pts }] });
+
+    const loadoutRows: FilterNode<vscode.TreeItem>[] = library.loadouts.map((l) => {
+      const item = new LoadoutItem(l.id, l.name);
+      const n = countIn(l.id);
+      item.id = `loadout:${l.id}`;
+      item.description = library.inGame === l.id ? `${n} · in the game` : String(n);
+      item.tooltip = new vscode.MarkdownString(`**${l.name}**: ${plural(n, "save")}${l.notes ? `\n\n${l.notes}` : ""}`);
+      item.iconPath = new vscode.ThemeIcon(library.inGame === l.id ? "circle-filled" : "save-all");
+      item.contextValue = library.inGame === l.id ? "redsave.loadout.ingame" : "redsave.loadout";
+      item.command = { command: "redsave.openLoadout", title: "Open", arguments: [l.id] };
+      return { name: l.name, item };
+    });
+    const loadouts = new vscode.TreeItem("Loadouts", open(true));
+    loadouts.id = idOf("loadouts");
     loadouts.iconPath = new vscode.ThemeIcon("folder-library");
     loadouts.description = library.loadouts.length ? String(library.loadouts.length) : "none yet: + makes one";
     loadouts.contextValue = library.journal && undoPlan(library) ? "redsave.loadouts.undo" : "redsave.loadouts";
-    return [page, inGame, loadouts];
+    nodes.push({ name: "Loadouts", item: loadouts, children: loadoutRows });
+    return nodes;
   }
 }
 
@@ -152,6 +223,26 @@ export function activate(context: vscode.ExtensionContext): void {
   names = new Names(store, "en-us", (line) => log.appendLine(line));
   library = new Library(libraryPath());
   const view = new SavesView();
+  const tree = vscode.window.createTreeView("redsave.saves", { treeDataProvider: view });
+  // Search and Filter: both shown in the view's header, each with its own Clear; an empty view says
+  // which emptied it. Clearing one keeps the other.
+  const showState = () => {
+    const parts = [viewState.search && `Search: ${viewState.search}`, viewState.filter && `Filter: ${viewState.filter}`].filter(Boolean);
+    tree.description = parts.join(" · ") || undefined;
+    void vscode.commands.executeCommand("setContext", "redsave.searched", !!viewState.search);
+    void vscode.commands.executeCommand("setContext", "redsave.filtered", !!viewState.filter);
+    view.refresh();
+    // The message waits for the tree to be built again.
+    setTimeout(() => {
+      const why = view.emptyBecause;
+      tree.message =
+        why === "search" ? `No save matches the search "${viewState.search}". Clear the Search to see the view again.`
+        : why === "filter" ? `The filter "${viewState.filter}" hides every row. Clear the Filter to see them.`
+        : why === "filter-hits" ? `The filter "${viewState.filter}" hides all ${view.hits} saves the search found. Clear the Filter to see them.`
+        : why === "both" ? `Nothing left: the search "${viewState.search}" found no save and the filter "${viewState.filter}" hides the rest.`
+        : undefined;
+    }, 50);
+  };
   const openFolder = () => void vscode.env.openExternal(vscode.Uri.file(savesPath()));
 
   const pageData = () => ({
@@ -572,9 +663,39 @@ export function activate(context: vscode.ExtensionContext): void {
 
   context.subscriptions.push(
     log,
-    vscode.window.registerTreeDataProvider("redsave.saves", view),
+    tree,
     vscode.commands.registerCommand("redsave.openPage", (query?: string) => mainPage.show(typeof query === "string" ? query : undefined)),
     vscode.commands.registerCommand("redsave.refresh", () => scan()),
+    vscode.commands.registerCommand("redsave.filter", async () => {
+      const text = await vscode.window.showInputBox({
+        title: "Filter the Saves view",
+        prompt: "Narrows what the view shows: rows whose name or path holds every word you type, in any order.",
+        placeHolder: "Words in a name, such as Dogtown or Corpo",
+        value: viewState.filter,
+      });
+      if (text === undefined) return;
+      viewState.filter = text.trim();
+      showState();
+    }),
+    vscode.commands.registerCommand("redsave.clearFilter", () => {
+      viewState.filter = "";
+      showState();
+    }),
+    vscode.commands.registerCommand("redsave.search", async () => {
+      const text = await vscode.window.showInputBox({
+        title: "Search the saves",
+        prompt: "Loose words across the title, quest, place, lifepath and folder, and filters such as level:>40 or lifepath:corpo. The saves found stay in the view until Clear the Search.",
+        placeHolder: "Takemura, or lifepath:nomad level:>30",
+        value: viewState.search,
+      });
+      if (text === undefined) return;
+      viewState.search = text.trim();
+      showState();
+    }),
+    vscode.commands.registerCommand("redsave.clearSearch", () => {
+      viewState.search = "";
+      showState();
+    }),
     vscode.commands.registerCommand("redsave.runGame", () => runGame()),
     vscode.commands.registerCommand("redsave.openSavesFolder", openFolder),
     vscode.commands.registerCommand("redsave.newLoadout", async () => {

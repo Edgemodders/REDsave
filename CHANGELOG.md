@@ -17,7 +17,13 @@ How to keep it (the Edgemodders convention):
 
 ## Unreleased
 
+**New**
+
+- The Saves view has **Filter...** (the funnel) and **Search...** (the magnifier), as every EDGE tool's side bar now does. Filter narrows what the view shows, in place: rows whose name or path holds every word you type. Search finds saves by loose words, quests, places, lifepaths and filters such as `level:>40`, and keeps them in the view under **Search:** until you clear it, where Filter narrows them too. Both show in the view's header, each with its own Clear, and an empty view says which of the two emptied it.
+
 **Changed**
+
+- The Saves page's button has its own icon; the magnifier now means Search.
 
 - Buttons answer as in EDGEfx: yellow when pointed at, a short flash on each click, flat (the EDGE tools' shared `media/buttons.css`).
 

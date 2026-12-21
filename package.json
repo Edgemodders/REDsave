@@ -2,7 +2,7 @@
   "name": "redsave",
   "displayName": "REDsave",
   "description": "Save game manager for Cyberpunk 2077: search and filter your saves, keep sets of them outside the game and swap them in, and give saves your own titles.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "edgemodders",
   "preview": true,
   "pricing": "Free",
@@ -73,7 +73,31 @@
         "command": "redsave.openPage",
         "title": "Open the Saves Page",
         "category": "REDsave",
+        "icon": "$(browser)"
+      },
+      {
+        "command": "redsave.search",
+        "title": "Search...",
+        "category": "REDsave",
         "icon": "$(search)"
+      },
+      {
+        "command": "redsave.clearSearch",
+        "title": "Clear the Search",
+        "category": "REDsave",
+        "icon": "$(search-stop)"
+      },
+      {
+        "command": "redsave.filter",
+        "title": "Filter...",
+        "category": "REDsave",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "redsave.clearFilter",
+        "title": "Clear the Filter",
+        "category": "REDsave",
+        "icon": "$(filter-filled)"
       },
       {
         "command": "redsave.refresh",
@@ -151,6 +175,26 @@
           "group": "navigation@0"
         },
         {
+          "command": "redsave.search",
+          "when": "view == redsave.saves",
+          "group": "navigation@0"
+        },
+        {
+          "command": "redsave.clearSearch",
+          "when": "view == redsave.saves && redsave.searched",
+          "group": "navigation@0"
+        },
+        {
+          "command": "redsave.filter",
+          "when": "view == redsave.saves",
+          "group": "navigation@0"
+        },
+        {
+          "command": "redsave.clearFilter",
+          "when": "view == redsave.saves && redsave.filtered",
+          "group": "navigation@0"
+        },
+        {
           "command": "redsave.openPage",
           "when": "view == redsave.saves",
           "group": "navigation@1"
@@ -187,6 +231,14 @@
         }
       ],
       "commandPalette": [
+        {
+          "command": "redsave.clearSearch",
+          "when": "redsave.searched"
+        },
+        {
+          "command": "redsave.clearFilter",
+          "when": "redsave.filtered"
+        },
         {
           "command": "redsave.openLoadout",
           "when": "false"

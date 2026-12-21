@@ -283,3 +283,18 @@ After the test, tell Claude which steps passed and anything that looked wrong.
 **Result, 2026-12-15:** passed by the owner, all 14 steps (0 to 13), in the installed VS Code with REDsave 0.2.0. Checked after it: both REDsave settings empty again, no `redsave` entry left in Claude Code, and the test folder back at its 14 saves.
 
 **Script run, night of 2026-12-04, by EDGEweb's session (not the owner's hand test):** REDsave 0.2.0 (fb39de8's .vsix) in a scratch VS Code profile, on a copy of the test folders on another drive (its journal's two paths pointed at the copy first, so an Undo could not reach the original). Steps 0 to 4 as expected in VS Code. Steps 5 to 12 through a script MCP client on `dist\mcp.js` with the extension's own arguments, not Claude Code, so Claude Code's questions were not seen: 7 tools, the three read-only ones marked so; steps 7 to 11 as expected, the side bar following each move by itself (after the swap, a few seconds late). Step 13 not run (it would read the owner's real folder). Seen: the question gave the oldest save's day as 12/9/2025 and the server 2025-12-10 (the server used UTC's day; fixed in be00279, the .vsix rebuilt as 0.2.0); "the newest 3 of each" read oddly with 4 left (one playthrough has a single save; now "up to the newest 3"). Rerun of steps 2 and 8 the same night on the rebuilt .vsix (be00279): both give the oldest day as 9 December 2025 ("12/9/2025" and "2025-12-09") and say "up to the newest 3"; `save_search`'s time is local (18:03, the Saves page's 6:03 PM), its JSON `saved` field stays UTC on purpose. Swap In's suggested name was not seen (it shows only when the game's saves belong to no loadout). The owner's hand test is still to run.
+
+### Search and Filter in the Saves view (0.3.0)
+
+Built on 2026-12-20, from the rule for every EDGE tool's side bar views (the owner, 2026-12-20, through EDGEweb). The same build carries the buttons from EDGEfx (a7ddee7), so this test checks them too. Install `redsave-0.3.0.vsix` (Extensions view, **...**, **Install from VSIX...**). Reading only: no save is moved.
+
+1. Open REDsave's side bar. Look: does the view's title bar show a magnifier (Search...), a funnel (Filter...) and the Saves page's own button, and no Clear buttons yet?
+2. Press the funnel and type the name of one of your playthroughs or loadouts (a word from it is enough). Only the rows holding that word stay, with their parents opened; the header shows **Filter: ...** and a filled funnel (Clear the Filter) appears.
+3. Press the magnifier and type a quest or place, such as `Watson`. A **Search: Watson** row appears with the saves found, narrowed by the filter; the header shows both, Search first.
+4. Press the filled funnel (Clear the Filter). The filter goes, the search's saves stay, now all of them.
+5. Press the funnel again and type `zzzz`. The view says the filter hides every row; press Clear the Filter.
+6. Press the magnifier and type `zzzz`. The view says no save matches the search; press the search's Clear (the crossed magnifier). The view is as it was at step 1.
+7. Click a save under **Search:**. The Saves page opens with the same search.
+8. Open the Saves page and point at its buttons, then click one. Look: is each button yellow when pointed at, with a short flash on the click?
+
+After the test, tell Claude which steps passed and anything that looked wrong.
