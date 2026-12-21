@@ -88,7 +88,7 @@
         "command": "redsave.clearSearch",
         "title": "Clear the Search",
         "category": "REDsave",
-        "icon": "$(close)"
+        "icon": "$(clear-all)"
       },
       {
         "command": "redsave.filter",
