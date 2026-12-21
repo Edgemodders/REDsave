@@ -15,7 +15,7 @@ Last updated 2026-11-03.
 | [Type check, build and unit tests](#type-check-build-and-unit-tests) | Automated, also on GitHub (Check) | S0 to S5 | 2026-12-04 | Pass, 50 tests |
 | [S5 through the MCP server, on a scratch copy](#s5-through-the-mcp-server-on-a-scratch-copy) | By script, the MCP SDK's client, on a copy | S5 | 2026-12-04 | Pass, 29 checks |
 | [Search and Filter in the Saves view](#search-and-filter-in-the-saves-view-030) | By hand, installed .vsix | 0.3.0 | 2026-12-21 | **Passed**, all 9 steps (two changes asked, below) |
-| [The clear icons, and a tab after a reload](#the-clear-icons-and-a-tab-after-a-reload-030) | By hand, installed .vsix | 0.3.0 | | Not run |
+| [The clear icons, and a tab after a reload](#the-clear-icons-and-a-tab-after-a-reload-030) | By hand, installed .vsix | 0.3.0 | 2026-12-21 | **Passed**, both steps |
 | [S5 Assistants and old saves](#s5-assistants-and-old-saves) | By hand, in VS Code and Claude Code, on the test copy | S5 | 2026-12-15 | **Passed**, all 14 steps (REDsave 0.2.0) |
 | Release workflow, packaging only (no box ticked) | On GitHub, publishes nothing | S0 | 2026-11-03 | Pass: the .vsix and the Nexus zip as the run's artifact (run 41738195720) |
 | `listSaves` on the dev PC's save folder | By script, read only | S0 | 2026-11-03 | 970 saves in 137 ms, each with its metadata; 23 empty save folders left out |
@@ -32,7 +32,7 @@ Last updated 2026-11-03.
 
 ## Waiting for a hand test
 
-- [The clear icons, and a tab after a reload](#the-clear-icons-and-a-tab-after-a-reload-030) (REDsave 0.3.0, about 2 minutes; the dashboard's RS5).
+None. Every hand test of 0.3.0 has passed.
 
 The release gate: no release until every hand test of the changes since the last release has passed.
 
@@ -312,3 +312,5 @@ The two changes asked at the test above (2026-12-21). Install the rebuilt `redsa
 2. Open the Saves page (its button in the view's title bar), type a word into its search, then click one of your loadouts in the view to open its own tab, if you have one. Run **Developer: Reload Window** (Ctrl+Shift+P). Both tabs come back after the reload, the Saves page with its search.
 
 After the test, tell Claude which steps passed and anything that looked wrong.
+
+**Result, 2026-12-21:** passed by the owner, both steps (the dashboard's RS5), on the build with dce6126: both clear buttons show REDcode's clear icon, and the tabs come back after a window reload. A first install of the rebuilt .vsix looked unchanged: it has the same version number, so VS Code does not ask to reload and keeps running the old copy until **Developer: Reload Window**.
