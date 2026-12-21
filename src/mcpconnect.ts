@@ -92,9 +92,12 @@ export async function connectAssistant(context: vscode.ExtensionContext, out: vs
   }
   const run = await runner();
   const args = [file, ...serverArgs];
-  const inEditor = editorMcp()
-    ? "Agents inside this editor already see REDsave's tools."
-    : "This editor has no MCP support of its own (VS Code 1.101 or later has), so connect an assistant here.";
+  // VS Code's own chat sees the editor's registration; EDGEkit turns that chat off on purpose
+  // (chat.disableAIFeatures), and Claude Code never reads it in any editor (EDGEfx 1cd8735).
+  const chatOn = !!editorMcp() && vscode.workspace.getConfiguration("chat").get<boolean>("disableAIFeatures") !== true;
+  const inEditor = chatOn
+    ? "VS Code's own chat already sees REDsave's tools. For any other assistant, pick one below."
+    : "Pick how to connect an assistant to REDsave's tools.";
   const picked = await vscode.window.showQuickPick(
     [
       { label: "$(plug) Connect Claude Code", description: "claude mcp add redsave ...", detail: "Registers REDsave for every Claude Code session, replacing an older registration. Then start a new Claude Code session and ask it to find a save.", action: "claude" as const },
