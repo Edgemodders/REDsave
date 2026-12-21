@@ -37,7 +37,10 @@
     "redsave"
   ],
   "main": "./dist/extension.js",
-  "activationEvents": [],
+  "activationEvents": [
+    "onWebviewPanel:redsave.page",
+    "onWebviewPanel:redsave.loadout"
+  ],
   "contributes": {
     "viewsContainers": {
       "activitybar": [
@@ -85,7 +88,7 @@
         "command": "redsave.clearSearch",
         "title": "Clear the Search",
         "category": "REDsave",
-        "icon": "$(search-stop)"
+        "icon": "$(close)"
       },
       {
         "command": "redsave.filter",
@@ -97,7 +100,7 @@
         "command": "redsave.clearFilter",
         "title": "Clear the Filter",
         "category": "REDsave",
-        "icon": "$(filter-filled)"
+        "icon": "$(clear-all)"
       },
       {
         "command": "redsave.refresh",

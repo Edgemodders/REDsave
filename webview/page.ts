@@ -87,7 +87,8 @@ const gb = (b: number) => (b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.rou
 const vOf = (r: SaveRecord) => (r.body ? `${r.body.toLowerCase()} V${r.voice && r.voice !== r.body ? `, ${r.voice.toLowerCase()} voice` : ""}` : "V");
 
 function keep(): void {
-  vscode.setState({ q: query, sort, group, help });
+  // scope: the loadout a tab shows, read back by the extension's webview serializer after a reload
+  vscode.setState({ q: query, sort, group, help, scope });
 }
 
 // ---- the page's frame, drawn once
@@ -443,6 +444,7 @@ window.addEventListener("message", (e) => {
     savesDir = m.savesDir;
     scanInfo = m.scan;
     scope = m.scope;
+    keep();
     places = m.places ?? {};
     inGame = m.inGame ?? null;
     loadout = m.loadout;

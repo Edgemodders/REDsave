@@ -344,15 +344,35 @@ export function activate(context: vscode.ExtensionContext): void {
   const mainPage = new SavesPage(context.extensionUri, undefined, pageData, actions);
   const tabs = new Map<string, SavesPage>();
   const allPages = () => [mainPage, ...tabs.values()];
-  const openLoadout = (id: string) => {
-    if (!library.loadout(id)) return;
+  const tabFor = (id: string) => {
     let tab = tabs.get(id);
     if (!tab) {
       tab = new SavesPage(context.extensionUri, id, pageData, actions, () => tabs.delete(id));
       tabs.set(id, tab);
     }
-    tab.show();
+    return tab;
   };
+  const openLoadout = (id: string) => {
+    if (!library.loadout(id)) return;
+    tabFor(id).show();
+  };
+  // The Saves page and loadout tabs come back after a window reload (the owner's RS4, 2026-12-21).
+  // A loadout's tab names its loadout in the page's own state; a loadout gone since closes its tab.
+  context.subscriptions.push(
+    vscode.window.registerWebviewPanelSerializer("redsave.page", {
+      deserializeWebviewPanel: async (panel) => mainPage.restore(panel),
+    }),
+    vscode.window.registerWebviewPanelSerializer("redsave.loadout", {
+      deserializeWebviewPanel: async (panel, state) => {
+        const id = (state as { scope?: string } | undefined)?.scope;
+        if (!id || !library.loadout(id)) {
+          panel.dispose();
+          return;
+        }
+        tabFor(id).restore(panel);
+      },
+    }),
+  );
 
   /** Lists again loadout folders with saves that are not in the list, and says so. */
   const adopt = () => {

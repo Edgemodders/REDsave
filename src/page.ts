@@ -66,25 +66,49 @@ export class SavesPage {
     if (this.panel) {
       this.panel.reveal();
     } else {
-      this.ready = false;
-      const d = this.data();
-      this.panel = vscode.window.createWebviewPanel(this.scope ? "redsave.loadout" : "redsave.page", this.title(), vscode.ViewColumn.Active, {
-        enableScripts: true,
+      const panel = vscode.window.createWebviewPanel(this.scope ? "redsave.loadout" : "redsave.page", this.title(), vscode.ViewColumn.Active, {
+        ...this.options(),
         retainContextWhenHidden: true,
-        // pictures are shown from where the saves are: the game's folder and the library
-        localResourceRoots: [vscode.Uri.joinPath(this.extensionUri, "dist"), vscode.Uri.joinPath(this.extensionUri, "media"), vscode.Uri.file(d.savesDir), vscode.Uri.file(d.libraryDir)],
       });
-      this.panel.iconPath = vscode.Uri.joinPath(this.extensionUri, "docs", "assets", "brand", "icon.png");
-      this.panel.webview.html = this.html(this.panel.webview);
-      this.panel.webview.onDidReceiveMessage((m: FromPage) => this.onMessage(m));
-      this.panel.onDidDispose(() => {
-        this.panel = undefined;
-        this.ready = false;
-        this.queued = [];
-        this.closed();
-      });
+      this.attach(panel);
     }
     if (query !== undefined) this.post({ type: "query", text: query });
+  }
+
+  /**
+   * Takes back a tab VS Code kept across a window reload (its webview serializer). The page keeps
+   * its own search, sort and grouping in its webview state, so it comes back as it was.
+   */
+  restore(panel: vscode.WebviewPanel): void {
+    if (this.panel && this.panel !== panel) this.panel.dispose();
+    panel.webview.options = this.options();
+    panel.title = this.title();
+    this.attach(panel);
+  }
+
+  private options(): vscode.WebviewOptions {
+    const d = this.data();
+    return {
+      enableScripts: true,
+      // pictures are shown from where the saves are: the game's folder and the library
+      localResourceRoots: [vscode.Uri.joinPath(this.extensionUri, "dist"), vscode.Uri.joinPath(this.extensionUri, "media"), vscode.Uri.file(d.savesDir), vscode.Uri.file(d.libraryDir)],
+    };
+  }
+
+  private attach(panel: vscode.WebviewPanel): void {
+    this.ready = false;
+    this.queued = [];
+    this.panel = panel;
+    panel.iconPath = vscode.Uri.joinPath(this.extensionUri, "docs", "assets", "brand", "icon.png");
+    panel.webview.html = this.html(panel.webview);
+    panel.webview.onDidReceiveMessage((m: FromPage) => this.onMessage(m));
+    panel.onDidDispose(() => {
+      if (this.panel !== panel) return;
+      this.panel = undefined;
+      this.ready = false;
+      this.queued = [];
+      this.closed();
+    });
   }
 
   get isOpen(): boolean {
