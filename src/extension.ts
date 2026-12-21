@@ -168,9 +168,11 @@ class SavesView implements vscode.TreeDataProvider<vscode.TreeItem> {
         const item = new vscode.TreeItem(title);
         const district = nameOf(r.location);
         // Short, so more of it shows in a narrow side bar: the level and a short date first after the place.
-        const date = new Date(r.time).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+        const when = new Date(r.time);
+        const date = when.toLocaleDateString(undefined, { month: "short", day: "numeric", ...(when.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) });
         item.description = [district, placeName(r.where), r.level ? `level ${r.level}` : "", date].filter(Boolean).join(" · ");
-        item.tooltip = `${title}\n${item.description}\n${r.name}`;
+        // A narrow side bar cuts the grey text; the tooltip always has all of it, with the full date.
+        item.tooltip = `${title}\n${[district, placeName(r.where), r.level ? `level ${r.level}` : "", when.toLocaleDateString(undefined, { dateStyle: "long" })].filter(Boolean).join(" · ")}\n${r.name}`;
         item.iconPath = new vscode.ThemeIcon("save");
         item.command = page(viewState.search);
         // The filter reads all the row shows: its title, place, loadout, date, level, and the folder's name.
