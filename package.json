@@ -158,7 +158,7 @@
         "command": "redsave.mcpSetup",
         "title": "Connect an Assistant (MCP)...",
         "category": "REDsave",
-        "icon": "$(sparkle)"
+        "icon": "$(plug)"
       },
       {
         "command": "redsave.swapIn",
@@ -227,7 +227,7 @@
         {
           "command": "redsave.mcpSetup",
           "when": "view == redsave.saves",
-          "group": "assistants@1"
+          "group": "z_assistant@1"
         }
       ],
       "commandPalette": [

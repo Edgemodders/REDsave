@@ -15,6 +15,7 @@ import { findGame, launchTarget } from "./game";
 import { SavesPage } from "./page";
 import { isTitled, playthroughLabel, playthroughsOf, questNameOf, search, titleOf } from "./search";
 import { filterWords, FilterNode, narrow } from "./viewfilter";
+import { connectAssistant, installServer, registerWithEditor } from "./mcpconnect";
 import { resetTitle, setTitle, titleProblem } from "./titles";
 import { defaultLibraryPath, Library, within } from "./library";
 import { gameRunning, Place, planMove, planSwap, recover, runMove, undoPlan } from "./move";
@@ -223,6 +224,9 @@ export function activate(context: vscode.ExtensionContext): void {
   names = new Names(store, "en-us", (line) => log.appendLine(line));
   library = new Library(libraryPath());
   const view = new SavesView();
+  // The MCP server at its fixed path (the Connect pattern), copied before the editor or Claude Code starts it.
+  installServer(context.extensionPath, (l) => log.appendLine(l));
+  const mcpChanged = new vscode.EventEmitter<void>();
   const tree = vscode.window.createTreeView("redsave.saves", { treeDataProvider: view });
   // Search and Filter: both shown in the view's header, each with its own Clear; an empty view says
   // which emptied it. Clearing one keeps the other.
@@ -747,8 +751,12 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
     vscode.commands.registerCommand("redsave.undoMove", () => undo()),
     vscode.commands.registerCommand("redsave.clearOldSaves", () => clearOldSaves()),
-    vscode.commands.registerCommand("redsave.mcpSetup", () => mcpSetup(context)),
-    ...registerMcp(context),
+    vscode.commands.registerCommand("redsave.mcpSetup", () => connectAssistant(context, log, mcpArgs(context))),
+    mcpChanged,
+    ...registerWithEditor((context.extension.packageJSON as { version: string }).version, () => mcpArgs(context), mcpChanged.event, (l) => log.appendLine(l)),
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration("redsave")) mcpChanged.fire();
+    }),
     vscode.commands.registerCommand("redsave.swapIn", (arg: unknown) => {
       const id = idOf(arg);
       if (id) void swapIn(id);
@@ -783,51 +791,9 @@ export function activate(context: vscode.ExtensionContext): void {
 
 // ---- S5, MCP: REDsave for assistants ------------------------------------------------------------
 
+/** The server's arguments after its file: the save folder, the library and the extension's store, from the settings. */
 function mcpArgs(context: vscode.ExtensionContext): string[] {
-  return [path.join(context.extensionPath, "dist", "mcp.js"), "--saves", savesPath(), "--library", libraryPath(), "--store", context.globalStorageUri.fsPath];
-}
-
-/**
- * Registers the server with VS Code's own MCP support (1.101 and later), so the agents VS Code hosts
- * see REDsave's tools with no setup. VS Code's binary runs it as Node. Older VS Code: nothing.
- */
-function registerMcp(context: vscode.ExtensionContext): vscode.Disposable[] {
-  const lm = (vscode as unknown as { lm?: { registerMcpServerDefinitionProvider?: (id: string, p: unknown) => vscode.Disposable } }).lm;
-  const Def = (vscode as unknown as { McpStdioServerDefinition?: new (label: string, command: string, args: string[], env: Record<string, string>, version?: string) => unknown }).McpStdioServerDefinition;
-  if (!lm?.registerMcpServerDefinitionProvider || !Def) return [];
-  const changed = new vscode.EventEmitter<void>();
-  const version = (context.extension.packageJSON as { version: string }).version;
-  return [
-    changed,
-    lm.registerMcpServerDefinitionProvider("redsave.mcp", {
-      onDidChangeMcpServerDefinitions: changed.event,
-      provideMcpServerDefinitions: () => [new Def("REDsave", process.execPath, mcpArgs(context), { ELECTRON_RUN_AS_NODE: "1" }, version)],
-    }),
-    vscode.workspace.onDidChangeConfiguration((e) => {
-      if (e.affectsConfiguration("redsave")) changed.fire();
-    }),
-  ];
-}
-
-/** "REDsave: Connect an Assistant (MCP)...": the one line Claude Code needs, or a JSON entry for other clients. */
-async function mcpSetup(context: vscode.ExtensionContext): Promise<void> {
-  const args = mcpArgs(context);
-  const claude = `claude mcp add redsave -- node ${args.map((a) => `"${a}"`).join(" ")}`;
-  const jsonEntry = JSON.stringify({ redsave: { command: "node", args } }, null, 2);
-  const inVsCode = (vscode as unknown as { lm?: { registerMcpServerDefinitionProvider?: unknown } }).lm?.registerMcpServerDefinitionProvider
-    ? "Agents inside this VS Code already see REDsave's tools."
-    : "This VS Code is older than 1.101, so agents inside it do not see MCP servers.";
-  const picked = await vscode.window.showQuickPick(
-    [
-      { label: "$(terminal) Copy the Claude Code command", description: "claude mcp add redsave ...", detail: "Paste it in a terminal once. Claude Code then has save_search, save_move and the rest.", action: "claude" },
-      { label: "$(json) Copy a JSON entry", description: "for other MCP clients", detail: "The server entry for a client's MCP settings file.", action: "json" },
-    ],
-    { title: "REDsave: Connect an Assistant (MCP)", placeHolder: inVsCode },
-  );
-  if (!picked) return;
-  await vscode.env.clipboard.writeText(picked.action === "claude" ? claude : jsonEntry);
-  void vscode.window.showInformationMessage(picked.action === "claude" ? "Copied. Paste it in a terminal, then ask Claude Code to find a save." : "Copied the JSON entry for the server.");
-  log.appendLine(`MCP: ${claude}`);
+  return ["--saves", savesPath(), "--library", libraryPath(), "--store", context.globalStorageUri.fsPath];
 }
 
 export function deactivate(): void {}

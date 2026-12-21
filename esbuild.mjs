@@ -21,8 +21,11 @@ const extension = {
   external: ["vscode"],
 };
 
-// The MCP server (S5) ships in the .vsix with the SDK bundled in, so it runs from any Node.
-const mcp = { ...extension, entryPoints: ["src/mcp.ts"], outfile: "dist/mcp.js", external: [] };
+// The MCP server (S5) ships in the .vsix with the SDK bundled in, so it runs from any Node. Its
+// version is written in, since the extension copies it to %LOCALAPPDATA%\REDsave\server, away
+// from package.json (the Connect pattern, 2026-12-21).
+const version = JSON.parse(fs.readFileSync("package.json", "utf8")).version;
+const mcp = { ...extension, entryPoints: ["src/mcp.ts"], outfile: "dist/mcp.js", external: [], define: { REDSAVE_VERSION: JSON.stringify(version) } };
 
 const page = {
   ...common,

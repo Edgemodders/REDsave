@@ -32,7 +32,9 @@ const options = {
   library: flag("library") || process.env.REDSAVE_LIBRARY || defaultLibraryPath(),
   store: flag("store") || process.env.REDSAVE_STORE || vscodeStore(),
 };
+declare const REDSAVE_VERSION: string | undefined;
 const version = (() => {
+  if (typeof REDSAVE_VERSION === "string") return REDSAVE_VERSION;
   try {
     return (require(path.join(__dirname, "..", "package.json")) as { version: string }).version;
   } catch {

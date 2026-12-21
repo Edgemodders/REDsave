@@ -24,6 +24,7 @@ How to keep it (the Edgemodders convention):
 **Changed**
 
 - The Saves page's button has its own icon; the magnifier now means Search.
+- **Connect an Assistant (MCP)...** works as in every EDGE tool: **Connect Claude Code** registers REDsave with Claude Code for you, **Copy the Claude Code command** and **Copy a JSON entry** copy it for other setups, and **Reveal the server file** shows it. The server now lives at a fixed place, `%LOCALAPPDATA%\REDsave\server\redsave-mcp.cjs`, so a registration keeps working after REDsave updates. It sits at the bottom of the **...** menu.
 
 - Buttons answer as in EDGEfx: yellow when pointed at, a short flash on each click, flat (the EDGE tools' shared `media/buttons.css`).
 

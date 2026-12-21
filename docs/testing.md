@@ -296,5 +296,6 @@ Built on 2026-12-20, from the rule for every EDGE tool's side bar views (the own
 6. Press the magnifier and type `zzzz`. The view says no save matches the search; press the search's Clear (the crossed magnifier). The view is as it was at step 1.
 7. Click a save under **Search:**. The Saves page opens with the same search.
 8. Open the Saves page and point at its buttons, then click one. Look: is each button yellow when pointed at, with a short flash on the click?
+9. In the Saves view's **...** menu, last, **Connect an Assistant (MCP)...**. A list of four: **Connect Claude Code**, **Copy the Claude Code command**, **Copy a JSON entry**, **Reveal the server file**. Pick **Reveal the server file**: Explorer shows `redsave-mcp.cjs` in `%LOCALAPPDATA%\REDsave\server`. (Connect Claude Code changes Claude Code's own settings: leave it for now.)
 
 After the test, tell Claude which steps passed and anything that looked wrong.
