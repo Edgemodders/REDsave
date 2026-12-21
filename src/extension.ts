@@ -105,11 +105,14 @@ class SavesView implements vscode.TreeDataProvider<vscode.TreeItem> {
     const kept = narrow(action ? all.slice(1) : all, words);
     // Which of the two emptied a list: the search found nothing, the filter hid every row (or every
     // save the search found), or both.
-    const searchKept = kept.some((n) => n.name === "Search");
+    // With a search on, the view holds its hits only, so the search or the filter empties it.
     this.emptyBecause = "";
-    if (!kept.length) this.emptyBecause = viewState.search && this.hits === 0 ? "both" : "filter";
-    else if (viewState.search && this.hits === 0) this.emptyBecause = "search";
-    else if (viewState.search && words.length && !searchKept) this.emptyBecause = "filter-hits";
+    if (viewState.search) {
+      if (this.hits === 0) this.emptyBecause = words.length ? "both" : "search";
+      else if (words.length && !kept.length) this.emptyBecause = "filter-hits";
+    } else if (!kept.length) {
+      this.emptyBecause = "filter";
+    }
     const searchNode = kept.find((n) => n.name === "Search");
     if (searchNode && words.length) {
       const shown = (searchNode.children ?? []).filter((c) => (c as { hit?: boolean }).hit).length;
@@ -164,7 +167,9 @@ class SavesView implements vscode.TreeDataProvider<vscode.TreeItem> {
         const title = titleOf(r, nameOf);
         const item = new vscode.TreeItem(title);
         const district = nameOf(r.location);
-        item.description = [district, placeName(r.where), new Date(r.time).toLocaleDateString(), r.level ? `level ${r.level}` : ""].filter(Boolean).join(" · ");
+        // Short, so more of it shows in a narrow side bar: the level and a short date first after the place.
+        const date = new Date(r.time).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+        item.description = [district, placeName(r.where), r.level ? `level ${r.level}` : "", date].filter(Boolean).join(" · ");
         item.tooltip = `${title}\n${item.description}\n${r.name}`;
         item.iconPath = new vscode.ThemeIcon("save");
         item.command = page(viewState.search);
@@ -178,6 +183,8 @@ class SavesView implements vscode.TreeDataProvider<vscode.TreeItem> {
         children.push({ name: "more", item: more, hit: false });
       }
       nodes.push({ name: "Search", item: row, children });
+      // Search decides what is in the view (the EDGE rule): while it is on, the view holds its hits only.
+      return nodes;
     }
 
     const counts = new Map<SaveKind, number>();

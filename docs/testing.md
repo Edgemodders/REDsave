@@ -290,7 +290,7 @@ Built on 2026-12-20, from the rule for every EDGE tool's side bar views; mended 
 
 1. Open REDsave's side bar. Look: does the view's title bar show, from the left, a magnifier (Search...), a funnel (Filter...), Run Game and the Saves page's own button, and no Clear buttons yet?
 2. Press the funnel and type the name of one of your loadouts (a word from it is enough). Only the rows holding that word stay, with their parents opened; a line above the rows says **Filter: "..."**, and a filled funnel (Clear the Filter) appears beside the funnel.
-3. Press the magnifier and type a district, such as `Watson`. A crossed magnifier (Clear the Search) appears beside the magnifier, and a **Search: Watson** row shows the saves found that the filter leaves (each save's row shows its district, its loadout, its date and level), counted as "N of M saves"; the line above the rows names both.
+3. Press the magnifier and type a district, such as `Watson`. A crossed magnifier (Clear the Search) appears beside the magnifier, and the view now holds only a **Search: Watson** row with the saves found that the filter leaves (each save's row shows its district, its loadout, its level and date), counted as "N of M saves"; the line above the rows names both.
 4. Press the filled funnel (Clear the Filter). The filter goes, the search's saves stay, now all of them.
 5. Press the funnel again and type `zzzz`. The view says the filter hides every row; press Clear the Filter.
 6. Press the magnifier and type `zzzz`. The view says no save matches the search; press the search's Clear (the crossed magnifier). The view is as it was at step 1.
