@@ -84,6 +84,8 @@ class SavesView implements vscode.TreeDataProvider<vscode.TreeItem> {
   hits = 0;
   /** The search's hits the filter leaves. */
   shown = 0;
+  /** Which folders the player opened or closed (by their ids without a filter), kept by the view itself. */
+  readonly openState = new Map<string, boolean>();
   /** Called after each build of the tree: the line above the rows follows it. */
   onBuilt?: () => void;
 
@@ -136,7 +138,11 @@ class SavesView implements vscode.TreeDataProvider<vscode.TreeItem> {
   /** The whole tree, small enough to build at once: the search's hits, the game's saves, the loadouts. */
   private build(filtering: boolean): (FilterNode<vscode.TreeItem> & { hit?: boolean })[] {
     // A filter opens every branch it keeps, under ids of their own so VS Code takes the new state.
-    const open = (expanded: boolean) => (filtering || expanded ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed);
+    // A folder's open or closed state: open under a filter; otherwise as the player left it, which the
+    // view keeps itself, since VS Code forgets a row's state once a filter or a search has hidden it
+    // (EDGEfx efccda6 found it first).
+    const open = (id: string, expanded: boolean) =>
+      filtering || (this.openState.get(id) ?? expanded) ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed;
     const idOf = (id: string) => (filtering ? `${id}~filtered` : id);
     const page = (query: string) => ({ command: "redsave.openPage", title: "Open", arguments: [query] });
     const game = records.filter((r) => r.where === "game");
@@ -207,10 +213,10 @@ class SavesView implements vscode.TreeDataProvider<vscode.TreeItem> {
         item.command = page(`where:game playthrough:${p.number}`);
         return { name: playthroughLabel(p), item };
       });
-    const ptsRow = new vscode.TreeItem("Playthroughs", open(false));
+    const ptsRow = new vscode.TreeItem("Playthroughs", open("playthroughs", false));
     ptsRow.id = idOf("playthroughs");
     ptsRow.iconPath = new vscode.ThemeIcon("history");
-    const inGame = new vscode.TreeItem("In the game", open(true));
+    const inGame = new vscode.TreeItem("In the game", open("game", true));
     inGame.id = idOf("game");
     inGame.iconPath = new vscode.ThemeIcon("game");
     inGame.description = `${game.length} · ${library.inGame ? library.loadout(library.inGame)?.name : "not in a loadout yet"}`;
@@ -229,7 +235,7 @@ class SavesView implements vscode.TreeDataProvider<vscode.TreeItem> {
       item.command = { command: "redsave.openLoadout", title: "Open", arguments: [l.id] };
       return { name: l.name, item };
     });
-    const loadouts = new vscode.TreeItem("Loadouts", open(true));
+    const loadouts = new vscode.TreeItem("Loadouts", open("loadouts", true));
     loadouts.id = idOf("loadouts");
     loadouts.iconPath = new vscode.ThemeIcon("folder-library");
     loadouts.description = library.loadouts.length ? String(library.loadouts.length) : "none yet: + makes one";
@@ -250,6 +256,14 @@ export function activate(context: vscode.ExtensionContext): void {
   installServer(context.extensionPath, (l) => log.appendLine(l));
   const mcpChanged = new vscode.EventEmitter<void>();
   const tree = vscode.window.createTreeView("redsave.saves", { treeDataProvider: view });
+  // Folders opened or closed by the player, kept so a filter or a search cleared gives them back.
+  const noteOpen = (item: vscode.TreeItem, opened: boolean) => {
+    if (item.id && !item.id.endsWith("~filtered")) view.openState.set(item.id, opened);
+  };
+  context.subscriptions.push(
+    tree.onDidExpandElement((e) => noteOpen(e.element, true)),
+    tree.onDidCollapseElement((e) => noteOpen(e.element, false)),
+  );
   // Search and Filter: both shown in the view's header, each with its own Clear; an empty view says
   // which emptied it. Clearing one keeps the other.
   const showState = () => {
