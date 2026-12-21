@@ -12,7 +12,7 @@ REDsave is a VS Code extension that looks after Cyberpunk 2077's save games. Fin
 
 ## Roadmap status
 
-As of 2026-12-15. REDsave 0.2.0 is out. Each phase ends with a hand test by the owner.
+As of 2026-12-21. REDsave 0.3.0 is out. Each phase ends with a hand test by the owner.
 
 | Phase | Status |
 |---|---|
@@ -22,5 +22,6 @@ As of 2026-12-15. REDsave 0.2.0 is out. Each phase ends with a hand test by the 
 | S3 Titles | S3a spike done 2026-11-03 (way A: a title in the save's metadata shows in the game); S3b Titles done 2026-11-04 (REDsave 0.0.12, passed its hand test) |
 | S4 First release | Done 2026-11-04: REDsave 0.1.0 on the VS Code Marketplace, Open VSX, GitHub and Nexus Mods (page 37205) |
 | S5 Assistants and old saves | Done: built 2026-12-04 in REDsave 0.2.0 (MCP tools for assistants, Clear Old Saves), passed its hand test and released on 2026-12-15 |
+| Side bar views (0.3.0) | Done: Filter and Search in the Saves view, the EDGE buttons, Connect an Assistant and tabs kept across a reload; passed their hand tests and released on 2026-12-21 |
 
 REDsave is not affiliated with CD Projekt RED. Source code and issues: [github.com/Edgemodders/REDsave](https://github.com/Edgemodders/REDsave)

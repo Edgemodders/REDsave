@@ -17,6 +17,15 @@ How to keep it (the Edgemodders convention):
 
 ## Unreleased
 
+## 0.3.0 (2026-12-21)
+
+<!-- nexus
+New: Filter and Search in the Saves view, each with its own Clear, both kept across a restart
+New: Connect an Assistant (MCP) connects Claude Code for you, or copies the command or a JSON entry
+Changed: the Saves page and loadout tabs come back after a window reload
+Changed: buttons as in the other EDGE tools: yellow when pointed at, a short flash on a click
+-->
+
 **New**
 
 - The Saves view has **Filter...** (the funnel) and **Search...** (the magnifier), as every EDGE tool's side bar now does. A line above the rows says what each holds, and both stay on until cleared, across a restart too. Filter narrows what the view shows, in place: rows whose name or path holds every word you type. Search finds saves by loose words, quests, places, lifepaths and filters such as `level:>40`, and keeps them in the view under **Search:** until you clear it, where Filter narrows them too. Both show in the view's header, each with its own Clear, and an empty view says which of the two emptied it.
@@ -27,7 +36,6 @@ How to keep it (the Edgemodders convention):
 - The Saves page and a loadout's tab come back after a window reload, with their search as it was.
 - Clear the Search and Clear the Filter both use REDcode's clear icon (clear-all), as its Game Assets view does.
 - **Connect an Assistant (MCP)...** works as in every EDGE tool: **Connect Claude Code** registers REDsave with Claude Code for you, **Copy the Claude Code command** and **Copy a JSON entry** copy it for other setups, and **Reveal the server file** shows it. The server now lives at a fixed place, `%LOCALAPPDATA%\REDsave\server\redsave-mcp.cjs`, so a registration keeps working after REDsave updates. It sits at the bottom of the **...** menu.
-
 - Buttons answer as in EDGEfx: yellow when pointed at, a short flash on each click, flat (the EDGE tools' shared `media/buttons.css`).
 - The keyboard's place on a button or list shows as a thin cyan ring, not the yellow that reads as switched on (EDGEfx's button file again).
 
