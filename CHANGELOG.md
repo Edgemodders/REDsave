@@ -21,7 +21,7 @@ How to keep it (the Edgemodders convention):
 
 <!-- nexus
 New: Filter and Search in the Saves view, each with its own Clear, both kept across a restart
-New: Connect an Assistant (MCP) connects Claude Code for you, or copies the command or a JSON entry
+New: Connect an Assistant (MCP) sets up an AI assistant for you, or copies the command or a JSON entry
 Changed: the Saves page and loadout tabs come back after a window reload
 Changed: buttons as in the other EDGE tools: yellow when pointed at, a short flash on a click
 -->
