@@ -82,6 +82,10 @@ class SavesView implements vscode.TreeDataProvider<vscode.TreeItem> {
   /** Why the view is empty, for the tree view's message: the search, the filter, both, or nothing. */
   emptyBecause: "" | "search" | "filter" | "filter-hits" | "both" = "";
   hits = 0;
+  /** The search's hits the filter leaves. */
+  shown = 0;
+  /** Called after each build of the tree: the line above the rows follows it. */
+  onBuilt?: () => void;
 
   refresh(): void {
     this.changed.fire();
@@ -106,6 +110,12 @@ class SavesView implements vscode.TreeDataProvider<vscode.TreeItem> {
     if (!kept.length) this.emptyBecause = viewState.search && this.hits === 0 ? "both" : "filter";
     else if (viewState.search && this.hits === 0) this.emptyBecause = "search";
     else if (viewState.search && words.length && !searchKept) this.emptyBecause = "filter-hits";
+    const searchNode = kept.find((n) => n.name === "Search");
+    if (searchNode && words.length) {
+      const shown = (searchNode.children ?? []).filter((c) => (c as { hit?: boolean }).hit).length;
+      searchNode.item.description = `${shown} of ${plural(this.hits, "save")}`;
+    }
+    this.shown = searchNode ? (searchNode.children ?? []).filter((c) => (c as { hit?: boolean }).hit).length : 0;
     const out = action && kept.length ? [action, ...kept] : kept;
     const walk = (nodes: FilterNode<vscode.TreeItem>[]) => {
       for (const n of nodes) {
@@ -116,11 +126,12 @@ class SavesView implements vscode.TreeDataProvider<vscode.TreeItem> {
       }
     };
     walk(out);
+    setTimeout(() => this.onBuilt?.(), 0);
     return out.map((n) => n.item);
   }
 
   /** The whole tree, small enough to build at once: the search's hits, the game's saves, the loadouts. */
-  private build(filtering: boolean): FilterNode<vscode.TreeItem>[] {
+  private build(filtering: boolean): (FilterNode<vscode.TreeItem> & { hit?: boolean })[] {
     // A filter opens every branch it keeps, under ids of their own so VS Code takes the new state.
     const open = (expanded: boolean) => (filtering || expanded ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed);
     const idOf = (id: string) => (filtering ? `${id}~filtered` : id);
@@ -149,20 +160,22 @@ class SavesView implements vscode.TreeDataProvider<vscode.TreeItem> {
       row.description = found.length ? plural(found.length, "save") : "no save matches";
       row.tooltip = "The search's hits stay here until Clear the Search. Filter narrows them.";
       row.command = page(viewState.search);
-      const children: FilterNode<vscode.TreeItem>[] = found.slice(0, SEARCH_ROWS).map((r) => {
+      const children: (FilterNode<vscode.TreeItem> & { hit?: boolean })[] = found.slice(0, SEARCH_ROWS).map((r) => {
         const title = titleOf(r, nameOf);
         const item = new vscode.TreeItem(title);
-        item.description = `${placeName(r.where)} · ${new Date(r.time).toLocaleDateString()}${r.level ? ` · level ${r.level}` : ""}`;
-        item.tooltip = `${title}\n${r.name}`;
+        const district = nameOf(r.location);
+        item.description = [district, placeName(r.where), new Date(r.time).toLocaleDateString(), r.level ? `level ${r.level}` : ""].filter(Boolean).join(" · ");
+        item.tooltip = `${title}\n${item.description}\n${r.name}`;
         item.iconPath = new vscode.ThemeIcon("save");
         item.command = page(viewState.search);
-        return { name: `${title} ${r.name}`, item };
+        // The filter reads all the row shows: its title, place, loadout, date, level, and the folder's name.
+        return { name: `${title} ${item.description} ${r.name}`, item, hit: true };
       });
       if (found.length > SEARCH_ROWS) {
         const more = new vscode.TreeItem(`${found.length - SEARCH_ROWS} more on the Saves page`);
         more.iconPath = new vscode.ThemeIcon("ellipsis");
         more.command = page(viewState.search);
-        children.push({ name: "more", item: more });
+        children.push({ name: "more", item: more, hit: false });
       }
       nodes.push({ name: "Search", item: row, children });
     }
@@ -235,18 +248,31 @@ export function activate(context: vscode.ExtensionContext): void {
     tree.description = parts.join(" · ") || undefined;
     void vscode.commands.executeCommand("setContext", "redsave.searched", !!viewState.search);
     void vscode.commands.executeCommand("setContext", "redsave.filtered", !!viewState.filter);
+    void context.globalState.update("redsave.viewState", { ...viewState });
     view.refresh();
-    // The message waits for the tree to be built again.
-    setTimeout(() => {
-      const why = view.emptyBecause;
-      tree.message =
-        why === "search" ? `No save matches the search "${viewState.search}". Clear the Search to see the view again.`
-        : why === "filter" ? `The filter "${viewState.filter}" hides every row. Clear the Filter to see them.`
-        : why === "filter-hits" ? `The filter "${viewState.filter}" hides all ${view.hits} saves the search found. Clear the Filter to see them.`
-        : why === "both" ? `Nothing left: the search "${viewState.search}" found no save and the filter "${viewState.filter}" hides the rest.`
-        : undefined;
-    }, 50);
   };
+  // The line above the rows, after each build of the tree (a scan too). It always says what is on,
+  // in words, since in REDsave's own side bar the title bar's buttons leave no room for the header's.
+  view.onBuilt = () => {
+    const why = view.emptyBecause;
+    const parts: string[] = [];
+    if (viewState.search) parts.push(`Search: "${viewState.search}", ${plural(view.hits, "save")} found`);
+    if (viewState.filter) parts.push(`Filter: "${viewState.filter}"${viewState.search && view.hits ? `, ${view.shown} of them shown` : ""}`);
+    const empty =
+      why === "search" ? "No save matches the search. Clear the Search to see the view again."
+      : why === "filter" ? "The filter hides every row. Clear the Filter to see them."
+      : why === "filter-hits" ? `The filter hides all ${view.hits} saves the search found. Clear the Filter to see them.`
+      : why === "both" ? "Nothing left: the search found no save, and the filter hides the rest."
+      : "";
+    tree.message = parts.length ? `${parts.join(" · ")}.${empty ? ` ${empty}` : ""}` : undefined;
+  };
+  // The Search and the Filter stay until cleared, across a restart too.
+  const kept = context.globalState.get<{ search?: string; filter?: string }>("redsave.viewState");
+  if (kept) {
+    viewState.search = typeof kept.search === "string" ? kept.search : "";
+    viewState.filter = typeof kept.filter === "string" ? kept.filter : "";
+  }
+  if (viewState.search || viewState.filter) showState();
   const openFolder = () => void vscode.env.openExternal(vscode.Uri.file(savesPath()));
 
   const pageData = () => ({

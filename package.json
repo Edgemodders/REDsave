@@ -172,42 +172,42 @@
         {
           "command": "redsave.runGame",
           "when": "view == redsave.saves",
-          "group": "navigation@0"
+          "group": "navigation@5"
         },
         {
           "command": "redsave.search",
           "when": "view == redsave.saves",
-          "group": "navigation@0"
+          "group": "navigation@1"
         },
         {
           "command": "redsave.clearSearch",
           "when": "view == redsave.saves && redsave.searched",
-          "group": "navigation@0"
+          "group": "navigation@2"
         },
         {
           "command": "redsave.filter",
           "when": "view == redsave.saves",
-          "group": "navigation@0"
+          "group": "navigation@3"
         },
         {
           "command": "redsave.clearFilter",
           "when": "view == redsave.saves && redsave.filtered",
-          "group": "navigation@0"
+          "group": "navigation@4"
         },
         {
           "command": "redsave.openPage",
           "when": "view == redsave.saves",
-          "group": "navigation@1"
+          "group": "navigation@6"
         },
         {
           "command": "redsave.refresh",
           "when": "view == redsave.saves",
-          "group": "navigation@2"
+          "group": "navigation@7"
         },
         {
           "command": "redsave.openSavesFolder",
           "when": "view == redsave.saves",
-          "group": "navigation@3"
+          "group": "navigation@8"
         },
         {
           "command": "redsave.newLoadout",

@@ -19,7 +19,7 @@ How to keep it (the Edgemodders convention):
 
 **New**
 
-- The Saves view has **Filter...** (the funnel) and **Search...** (the magnifier), as every EDGE tool's side bar now does. Filter narrows what the view shows, in place: rows whose name or path holds every word you type. Search finds saves by loose words, quests, places, lifepaths and filters such as `level:>40`, and keeps them in the view under **Search:** until you clear it, where Filter narrows them too. Both show in the view's header, each with its own Clear, and an empty view says which of the two emptied it.
+- The Saves view has **Filter...** (the funnel) and **Search...** (the magnifier), as every EDGE tool's side bar now does. A line above the rows says what each holds, and both stay on until cleared, across a restart too. Filter narrows what the view shows, in place: rows whose name or path holds every word you type. Search finds saves by loose words, quests, places, lifepaths and filters such as `level:>40`, and keeps them in the view under **Search:** until you clear it, where Filter narrows them too. Both show in the view's header, each with its own Clear, and an empty view says which of the two emptied it.
 
 **Changed**
 

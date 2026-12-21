@@ -286,15 +286,15 @@ After the test, tell Claude which steps passed and anything that looked wrong.
 
 ### Search and Filter in the Saves view (0.3.0)
 
-Built on 2026-12-20, from the rule for every EDGE tool's side bar views (the owner, 2026-12-20, through EDGEweb). The same build carries the buttons from EDGEfx (a7ddee7), so this test checks them too. Install `redsave-0.3.0.vsix` (Extensions view, **...**, **Install from VSIX...**). Reading only: no save is moved.
+Built on 2026-12-20, from the rule for every EDGE tool's side bar views; mended on 2026-12-21 after EDGEweb's script run (22 as expected, 4 not: the filter read only a save's title and folder name, the header's words had no room in REDsave's own side bar, the Search row kept its full count under a filter, and a restart dropped both) (the owner, 2026-12-20, through EDGEweb). The same build carries the buttons from EDGEfx (a7ddee7), so this test checks them too. Install `redsave-0.3.0.vsix` (Extensions view, **...**, **Install from VSIX...**). Reading only: no save is moved.
 
-1. Open REDsave's side bar. Look: does the view's title bar show a magnifier (Search...), a funnel (Filter...) and the Saves page's own button, and no Clear buttons yet?
-2. Press the funnel and type the name of one of your playthroughs or loadouts (a word from it is enough). Only the rows holding that word stay, with their parents opened; the header shows **Filter: ...** and a filled funnel (Clear the Filter) appears.
-3. Press the magnifier and type a quest or place, such as `Watson`. A **Search: Watson** row appears with the saves found, narrowed by the filter; the header shows both, Search first.
+1. Open REDsave's side bar. Look: does the view's title bar show, from the left, a magnifier (Search...), a funnel (Filter...), Run Game and the Saves page's own button, and no Clear buttons yet?
+2. Press the funnel and type the name of one of your loadouts (a word from it is enough). Only the rows holding that word stay, with their parents opened; a line above the rows says **Filter: "..."**, and a filled funnel (Clear the Filter) appears beside the funnel.
+3. Press the magnifier and type a district, such as `Watson`. A crossed magnifier (Clear the Search) appears beside the magnifier, and a **Search: Watson** row shows the saves found that the filter leaves (each save's row shows its district, its loadout, its date and level), counted as "N of M saves"; the line above the rows names both.
 4. Press the filled funnel (Clear the Filter). The filter goes, the search's saves stay, now all of them.
 5. Press the funnel again and type `zzzz`. The view says the filter hides every row; press Clear the Filter.
 6. Press the magnifier and type `zzzz`. The view says no save matches the search; press the search's Clear (the crossed magnifier). The view is as it was at step 1.
-7. Click a save under **Search:**. The Saves page opens with the same search.
+7. Click a save under **Search:**. The Saves page opens with the same search. Then close VS Code and start it again: the search is still on, with its line above the rows; clear it.
 8. Open the Saves page and point at its buttons, then click one. Look: is each button yellow when pointed at, with a short flash on the click?
 9. In the Saves view's **...** menu, last, **Connect an Assistant (MCP)...**. A list of four: **Connect Claude Code**, **Copy the Claude Code command**, **Copy a JSON entry**, **Reveal the server file**. Pick **Reveal the server file**: Explorer shows `redsave-mcp.cjs` in `%LOCALAPPDATA%\REDsave\server`. (Connect Claude Code changes Claude Code's own settings: leave it for now.)
 
