@@ -14,6 +14,8 @@ Last updated 2026-11-03.
 |---|---|---|---|---|
 | [Type check, build and unit tests](#type-check-build-and-unit-tests) | Automated, also on GitHub (Check) | S0 to S5 | 2026-12-04 | Pass, 50 tests |
 | [S5 through the MCP server, on a scratch copy](#s5-through-the-mcp-server-on-a-scratch-copy) | By script, the MCP SDK's client, on a copy | S5 | 2026-12-04 | Pass, 29 checks |
+| [Search and Filter in the Saves view](#search-and-filter-in-the-saves-view-030) | By hand, installed .vsix | 0.3.0 | 2026-12-21 | **Passed**, all 9 steps (two changes asked, below) |
+| [The clear icons, and a tab after a reload](#the-clear-icons-and-a-tab-after-a-reload-030) | By hand, installed .vsix | 0.3.0 | | Not run |
 | [S5 Assistants and old saves](#s5-assistants-and-old-saves) | By hand, in VS Code and Claude Code, on the test copy | S5 | 2026-12-15 | **Passed**, all 14 steps (REDsave 0.2.0) |
 | Release workflow, packaging only (no box ticked) | On GitHub, publishes nothing | S0 | 2026-11-03 | Pass: the .vsix and the Nexus zip as the run's artifact (run 41738195720) |
 | `listSaves` on the dev PC's save folder | By script, read only | S0 | 2026-11-03 | 970 saves in 137 ms, each with its metadata; 23 empty save folders left out |
@@ -30,7 +32,7 @@ Last updated 2026-11-03.
 
 ## Waiting for a hand test
 
-None.
+- [The clear icons, and a tab after a reload](#the-clear-icons-and-a-tab-after-a-reload-030) (REDsave 0.3.0, about 2 minutes; the dashboard's RS5).
 
 The release gate: no release until every hand test of the changes since the last release has passed.
 
@@ -297,5 +299,16 @@ Built on 2026-12-20, from the rule for every EDGE tool's side bar views; mended 
 7. Click a save under **Search:**. The Saves page opens with the same search. Run **Developer: Reload Window** (Ctrl+Shift+P): the Saves page's tab comes back with the same search. Then close VS Code and start it again: the search is still on, with its line above the rows; clear it.
 8. Open the Saves page and point at its buttons, then click one. Look: is each button yellow when pointed at, with a short flash on the click?
 9. In the Saves view's **...** menu, last, **Connect an Assistant (MCP)...**. A list of four: **Connect Claude Code**, **Copy the Claude Code command**, **Copy a JSON entry**, **Reveal the server file**. Pick **Reveal the server file**: Explorer shows `redsave-mcp.cjs` in `%LOCALAPPDATA%\REDsave\server`. (Connect Claude Code changes Claude Code's own settings: leave it for now.)
+
+After the test, tell Claude which steps passed and anything that looked wrong.
+
+**Result, 2026-12-21:** passed by the owner, all 9 steps (the dashboard's RS4), with two changes asked: the clear buttons' icons did not match the other EDGE tools' (REDcode's Game Assets view uses an ✕ to clear its search and clear-all to clear its filter; the build had a crossed magnifier and a filled funnel), and the Saves page's tab opened from a save did not come back after a window reload. Both mended the same day (7c5fb11): the icons as REDcode's, and the Saves page and a loadout's tab restored by VS Code after a reload, with their search and scope. The steps above now name the new icons and the reload.
+
+### The clear icons, and a tab after a reload (0.3.0)
+
+The two changes asked at the test above (2026-12-21). Install the rebuilt `redsave-0.3.0.vsix` (Extensions view, **...**, **Install from VSIX...**; reload when asked). Reading only.
+
+1. In the Saves view, press the funnel and type a word, then the magnifier and type `Watson`. Look: are the two clear buttons that appear an ✕ (Clear the Search) and the clear-all icon (Clear the Filter), as in REDcode's Game Assets view? Clear both.
+2. Open the Saves page (its button in the view's title bar), type a word into its search, then click one of your loadouts in the view to open its own tab, if you have one. Run **Developer: Reload Window** (Ctrl+Shift+P). Both tabs come back after the reload, the Saves page with its search.
 
 After the test, tell Claude which steps passed and anything that looked wrong.
