@@ -27,6 +27,7 @@ How to keep it (the Edgemodders convention):
 - **Connect an Assistant (MCP)...** works as in every EDGE tool: **Connect Claude Code** registers REDsave with Claude Code for you, **Copy the Claude Code command** and **Copy a JSON entry** copy it for other setups, and **Reveal the server file** shows it. The server now lives at a fixed place, `%LOCALAPPDATA%\REDsave\server\redsave-mcp.cjs`, so a registration keeps working after REDsave updates. It sits at the bottom of the **...** menu.
 
 - Buttons answer as in EDGEfx: yellow when pointed at, a short flash on each click, flat (the EDGE tools' shared `media/buttons.css`).
+- The keyboard's place on a button or list shows as a thin cyan ring, not the yellow that reads as switched on (EDGEfx's button file again).
 
 ## 0.2.0 (2026-12-15)
 
