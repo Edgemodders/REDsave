@@ -14,6 +14,7 @@ Last updated 2026-11-03.
 |---|---|---|---|---|
 | [Type check, build and unit tests](#type-check-build-and-unit-tests) | Automated, also on GitHub (Check) | S0 to S5 | 2026-12-04 | Pass, 50 tests |
 | [S5 through the MCP server, on a scratch copy](#s5-through-the-mcp-server-on-a-scratch-copy) | By script, the MCP SDK's client, on a copy | S5 | 2026-12-04 | Pass, 29 checks |
+| [One Clear button](#one-clear-button-031) | By hand, installed .vsix | 0.3.1 | | Not run |
 | [Search and Filter in the Saves view](#search-and-filter-in-the-saves-view-030) | By hand, installed .vsix | 0.3.0 | 2026-12-21 | **Passed**, all 9 steps (two changes asked, below) |
 | [The clear icons, and a tab after a reload](#the-clear-icons-and-a-tab-after-a-reload-030) | By hand, installed .vsix | 0.3.0 | 2026-12-21 | **Passed**, both steps |
 | [S5 Assistants and old saves](#s5-assistants-and-old-saves) | By hand, in VS Code and Claude Code, on the test copy | S5 | 2026-12-15 | **Passed**, all 14 steps (REDsave 0.2.0) |
@@ -32,7 +33,7 @@ Last updated 2026-11-03.
 
 ## Waiting for a hand test
 
-None. Every hand test of 0.3.0 has passed.
+- [One Clear button](#one-clear-button-031) (REDsave 0.3.1, about 2 minutes; the dashboard's RS7).
 
 The release gate: no release until every hand test of the changes since the last release has passed.
 
@@ -303,6 +304,16 @@ Built on 2026-12-20, from the rule for every EDGE tool's side bar views; mended 
 After the test, tell Claude which steps passed and anything that looked wrong.
 
 **Result, 2026-12-21:** passed by the owner, all 9 steps (the dashboard's RS4), with two changes asked: the clear buttons' icons did not match the other EDGE tools' (the build had a crossed magnifier and a filled funnel; the owner wants REDcode's Game Assets clear icon, clear-all, for both), and the Saves page's tab opened from a save did not come back after a window reload. Both mended the same day (7c5fb11): the icons as REDcode's, and the Saves page and a loadout's tab restored by VS Code after a reload, with their search and scope. The steps above now name the new icons and the reload.
+
+### One Clear button (0.3.1)
+
+The EDGE rule for side bar views, the owner's word of 2026-12-23 through EDGEweb: a view shows one Clear button at a time; with a filter and a search both on, it clears the filter first, then the search (EDGEhack 9bab916 is the model). Install `redsave-0.3.1.vsix` (Extensions view, **...**, **Install from VSIX...**), then run **Developer: Reload Window**. Reading only.
+
+1. In the Saves view, press the magnifier and type `Watson`. One clear-all button (Clear the Search) shows after the funnel.
+2. Press the funnel and type a word from one of your loadouts. Still one clear-all button, now Clear the Filter (point at it: its tooltip says so).
+3. Press it. The filter goes and the search stays; the button is now Clear the Search. Press it again: the view is as it was before step 1.
+
+After the test, tell Claude which steps passed and anything that looked wrong.
 
 ### The clear icons, and a tab after a reload (0.3.0)
 

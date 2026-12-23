@@ -2,7 +2,7 @@
   "name": "redsave",
   "displayName": "REDsave",
   "description": "Save game manager for Cyberpunk 2077: search and filter your saves, keep sets of them outside the game and swap them in, and give saves your own titles.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "publisher": "edgemodders",
   "preview": true,
   "pricing": "Free",
@@ -184,8 +184,8 @@
         },
         {
           "command": "redsave.clearSearch",
-          "when": "view == redsave.saves && redsave.searched",
-          "group": "navigation@2"
+          "when": "view == redsave.saves && redsave.searched && !redsave.filtered",
+          "group": "navigation@4"
         },
         {
           "command": "redsave.filter",
