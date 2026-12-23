@@ -14,7 +14,7 @@ Last updated 2026-11-03.
 |---|---|---|---|---|
 | [Type check, build and unit tests](#type-check-build-and-unit-tests) | Automated, also on GitHub (Check) | S0 to S5 | 2026-12-04 | Pass, 50 tests |
 | [S5 through the MCP server, on a scratch copy](#s5-through-the-mcp-server-on-a-scratch-copy) | By script, the MCP SDK's client, on a copy | S5 | 2026-12-04 | Pass, 29 checks |
-| [One Clear button](#one-clear-button-031) | By hand, installed .vsix | 0.3.1 | | Not run |
+| [One Clear button](#one-clear-button-031) | By hand, installed .vsix | 0.3.1 | 2026-12-23 | **Passed**, all 3 steps |
 | [Search and Filter in the Saves view](#search-and-filter-in-the-saves-view-030) | By hand, installed .vsix | 0.3.0 | 2026-12-21 | **Passed**, all 9 steps (two changes asked, below) |
 | [The clear icons, and a tab after a reload](#the-clear-icons-and-a-tab-after-a-reload-030) | By hand, installed .vsix | 0.3.0 | 2026-12-21 | **Passed**, both steps |
 | [S5 Assistants and old saves](#s5-assistants-and-old-saves) | By hand, in VS Code and Claude Code, on the test copy | S5 | 2026-12-15 | **Passed**, all 14 steps (REDsave 0.2.0) |
@@ -33,7 +33,7 @@ Last updated 2026-11-03.
 
 ## Waiting for a hand test
 
-- [One Clear button](#one-clear-button-031) (REDsave 0.3.1, about 2 minutes; the dashboard's RS7).
+None: every hand test of 0.3.1 has passed (One Clear button, the dashboard's RS7, on 2026-12-23).
 
 The release gate: no release until every hand test of the changes since the last release has passed.
 
@@ -314,6 +314,8 @@ The EDGE rule for side bar views, the owner's word of 2026-12-23 through EDGEweb
 3. Press it. The filter goes and the search stays; the button is now Clear the Search. Press it again: the view is as it was before step 1.
 
 After the test, tell Claude which steps passed and anything that looked wrong.
+
+**Result, 2026-12-23:** passed by the owner, all 3 steps ("RS7 all passes"), told to EDGEhack's session.
 
 ### The clear icons, and a tab after a reload (0.3.0)
 
