@@ -308,11 +308,12 @@ After the test, tell Claude which steps passed and anything that looked wrong.
 
 ### The filled funnel, and folds under a filter (0.3.2)
 
-Two EDGE rules from the owner's answers of 2026-12-25 (through EDGEweb): the funnel is filled while a filter is on, in every tool; and a row folded by hand while a filter is on stays folded. Install `redsave-0.3.2.vsix` (Extensions view, **...**, **Install from VSIX...**), then run **Developer: Reload Window**. Reading only.
+Two EDGE rules from the owner's answers of 2026-12-25 (through EDGEweb): the funnel is filled while a filter is on, in every tool; and a row folded by hand while a filter is on stays folded, also after the filter is cleared. Install `redsave-0.3.2.vsix` (Extensions view, **...**, **Install from VSIX...**), then run **Developer: Reload Window**. Reading only.
 
 1. In the Saves view, press the funnel and type a word from one of your loadouts or playthroughs. While the filter is on, the funnel shows filled; point at it: its tooltip says **Filter...**.
 2. Fold one of the rows the filter opened. Press the filled funnel and add a letter to the word, so the same row still matches. The row stays folded.
-3. Press **Clear the Filter**. The funnel shows as an outline again. Filter with the same word again: every row it keeps opens again.
+3. Press **Clear the Filter**. The funnel shows as an outline again, and the row you folded in step 2 is still folded.
+4. Filter with the same word again: every row it keeps opens again.
 
 After the test, tell Claude which steps passed and anything that looked wrong.
 

@@ -263,9 +263,12 @@ export function activate(context: vscode.ExtensionContext): void {
   const noteOpen = (item: vscode.TreeItem, opened: boolean) => {
     if (!item.id) return;
     if (item.id.endsWith("~filtered")) {
+      // Under a filter: kept for the filter, and as the row's own state, so it stays as the player left it
+      // after Clear the Filter too ("folded stays folded", the owner, 2026-12-25).
       const id = item.id.slice(0, -"~filtered".length);
       if (opened) view.filterFolded.delete(id);
       else view.filterFolded.add(id);
+      view.openState.set(id, opened);
     } else view.openState.set(item.id, opened);
   };
   context.subscriptions.push(
