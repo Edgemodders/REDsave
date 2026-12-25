@@ -86,6 +86,8 @@ class SavesView implements vscode.TreeDataProvider<vscode.TreeItem> {
   shown = 0;
   /** Which folders the player opened or closed (by their ids without a filter), kept by the view itself. */
   readonly openState = new Map<string, boolean>();
+  /** Rows the player folded while a filter is on: they stay folded while it lasts (the owner, 2026-12-25). */
+  readonly filterFolded = new Set<string>();
   /** Called after each build of the tree: the line above the rows follows it. */
   onBuilt?: () => void;
 
@@ -137,12 +139,13 @@ class SavesView implements vscode.TreeDataProvider<vscode.TreeItem> {
 
   /** The whole tree, small enough to build at once: the search's hits, the game's saves, the loadouts. */
   private build(filtering: boolean): (FilterNode<vscode.TreeItem> & { hit?: boolean })[] {
-    // A filter opens every branch it keeps, under ids of their own so VS Code takes the new state.
-    // A folder's open or closed state: open under a filter; otherwise as the player left it, which the
+    // A filter opens every branch it keeps, under ids of their own so VS Code takes the new state, except
+    // a row the player folded while the filter is on, which stays folded (the owner's rule, 2026-12-25).
+    // A folder's open or closed state otherwise: as the player left it, which the
     // view keeps itself, since VS Code forgets a row's state once a filter or a search has hidden it
     // (EDGEfx efccda6 found it first).
     const open = (id: string, expanded: boolean) =>
-      filtering || (this.openState.get(id) ?? expanded) ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed;
+      (filtering ? !this.filterFolded.has(id) : (this.openState.get(id) ?? expanded)) ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed;
     const idOf = (id: string) => (filtering ? `${id}~filtered` : id);
     const page = (query: string) => ({ command: "redsave.openPage", title: "Open", arguments: [query] });
     const game = records.filter((r) => r.where === "game");
@@ -258,7 +261,12 @@ export function activate(context: vscode.ExtensionContext): void {
   const tree = vscode.window.createTreeView("redsave.saves", { treeDataProvider: view });
   // Folders opened or closed by the player, kept so a filter or a search cleared gives them back.
   const noteOpen = (item: vscode.TreeItem, opened: boolean) => {
-    if (item.id && !item.id.endsWith("~filtered")) view.openState.set(item.id, opened);
+    if (!item.id) return;
+    if (item.id.endsWith("~filtered")) {
+      const id = item.id.slice(0, -"~filtered".length);
+      if (opened) view.filterFolded.delete(id);
+      else view.filterFolded.add(id);
+    } else view.openState.set(item.id, opened);
   };
   context.subscriptions.push(
     tree.onDidExpandElement((e) => noteOpen(e.element, true)),
@@ -748,10 +756,14 @@ export function activate(context: vscode.ExtensionContext): void {
       });
       if (text === undefined) return;
       viewState.filter = text.trim();
+      if (!viewState.filter) view.filterFolded.clear();
       showState();
     }),
+    // The filled funnel while a filter is on (the owner's norm, 2026-12-25): the same command, its own icon.
+    vscode.commands.registerCommand("redsave.filterChange", () => vscode.commands.executeCommand("redsave.filter")),
     vscode.commands.registerCommand("redsave.clearFilter", () => {
       viewState.filter = "";
+      view.filterFolded.clear();
       showState();
     }),
     vscode.commands.registerCommand("redsave.search", async () => {

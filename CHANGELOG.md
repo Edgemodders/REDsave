@@ -19,6 +19,8 @@ How to keep it (the Edgemodders convention):
 
 **Changed**
 
+- The funnel is filled while a filter is on, as in every EDGE tool.
+- A row you fold while a filter is on stays folded until you clear the filter, as in every EDGE tool.
 - The Saves view shows one Clear button at a time, as every EDGE tool: with both a filter and a search on, it clears the filter first, then the search. Each can still be cleared alone from the command palette.
 
 ## 0.3.0 (2026-12-21)
