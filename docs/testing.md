@@ -36,6 +36,8 @@ Last updated 2026-11-03.
 
 - [The filled funnel, and folds under a filter](#the-filled-funnel-and-folds-under-a-filter-032) (REDsave 0.3.2, about 2 minutes; the dashboard's RS8).
 
+The release gate: no release until every hand test of the changes since the last release has passed.
+
 ## Automated
 
 ### Type check, build and unit tests
