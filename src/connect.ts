@@ -91,11 +91,20 @@ export function stateOf(a: Assistant): string {
 
 const quote = (s: string) => `"${s}"`;
 
+/**
+ * A folder without trailing separators, a bare drive as "E:/": typed in a setting as "E:\Loadouts\", the quoted
+ * argument would end in \", whose backslash escapes the closing quote (EDGEweb's reading; EDGEdeck's fix, 31c5844).
+ */
+export function bareFolder(p: string): string {
+  const t = p.replace(/[\\/]+$/, "");
+  return /^[a-z]:$/i.test(t) ? `${t}/` : t;
+}
+
 /** The one line that registers the server with an assistant, for every session of it. `args`: the server file, then its arguments. */
 export function addLine(id: Assistant["id"], runner: Runner, args: string[]): string {
   const env = Object.entries(runner.env);
-  if (id === "claude") return ["claude mcp add --scope user", SERVER, ...env.map(([k, v]) => `-e ${k}=${v}`), "--", quote(runner.command), ...args.map(quote)].join(" ");
-  return ["codex mcp add", SERVER, ...env.map(([k, v]) => `--env ${k}=${v}`), "--", quote(runner.command), ...args.map(quote)].join(" ");
+  if (id === "claude") return ["claude mcp add --scope user", SERVER, ...env.map(([k, v]) => `-e ${k}=${v}`), "--", quote(runner.command), ...args.map((a) => quote(bareFolder(a)))].join(" ");
+  return ["codex mcp add", SERVER, ...env.map(([k, v]) => `--env ${k}=${v}`), "--", quote(runner.command), ...args.map((a) => quote(bareFolder(a)))].join(" ");
 }
 
 /** `copy`: a line for the modder to copy and run, when the right step is theirs to take. */

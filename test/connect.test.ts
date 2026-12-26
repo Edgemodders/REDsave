@@ -5,7 +5,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { test } from 'node:test';
-import { type Run, addLine, connect, findAssistants, pluginWith, stateOf } from '../src/connect';
+import { type Run, addLine, bareFolder, connect, findAssistants, pluginWith, stateOf } from '../src/connect';
 
 const scratch = () => fs.mkdtempSync(path.join(os.tmpdir(), 'redsave-connect-'));
 const write = (file: string, body: unknown) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, typeof body === 'string' ? body : JSON.stringify(body)); };
@@ -72,6 +72,9 @@ test('how each reaches REDsave: for every session, in this folder only, or throu
 test("connecting runs each assistant's own command, after taking the earlier registrations away", async () => {
   assert.equal(addLine('claude', { command: 'C:\\Code\\Code.exe', env: { ELECTRON_RUN_AS_NODE: '1' } }, ARGS), `claude mcp add --scope user redsave -e ELECTRON_RUN_AS_NODE=1 -- "C:\\Code\\Code.exe" ${ARGLINE}`);
   assert.equal(addLine('codex', NODE, ARGS), `codex mcp add redsave -- "node" ${ARGLINE}`);
+  // A folder typed with a trailing backslash would end its argument in \", escaping the quote.
+  assert.equal(addLine('codex', NODE, [FILE, '--library', 'E:\\Loadouts\\', '--saves', 'D:\\']), `codex mcp add redsave -- "node" "${FILE}" "--library" "E:\\Loadouts" "--saves" "D:/"`);
+  assert.equal(bareFolder('E:/Loadouts//'), 'E:/Loadouts');
 
   const claude = { id: 'claude' as const, name: 'Claude Code', cli: true, connected: { user: true, here: true } };
   const c = commands(['claude']);
