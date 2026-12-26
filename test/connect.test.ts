@@ -1,0 +1,122 @@
+// Connect an Assistant (src/connect.ts, copied from EDGEfx's): which assistants are found, how each reaches REDsave now, and what connecting
+// runs. A scratch home folder and stand-in commands: never the owner's real settings or the real claude and codex.
+import * as assert from 'node:assert/strict';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
+import { test } from 'node:test';
+import { type Run, addLine, connect, findAssistants, pluginWith, stateOf } from '../src/connect';
+
+const scratch = () => fs.mkdtempSync(path.join(os.tmpdir(), 'redsave-connect-'));
+const write = (file: string, body: unknown) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, typeof body === 'string' ? body : JSON.stringify(body)); };
+/** Stand-in commands: the ones named answer, every line is noted. */
+const commands = (answer: string[], fail: RegExp[] = []) => {
+  const ran: { line: string; cwd?: string }[] = [];
+  const run: Run = async (line, cwd) => {
+    ran.push({ line, cwd });
+    return { ok: answer.some((c) => line.startsWith(`${c} `)) && !fail.some((f) => f.test(line)), out: fail.some((f) => f.test(line)) ? 'refused\nmore' : 'ok' };
+  };
+  return { run, ran };
+};
+const NODE = { command: 'node', env: {} };
+const FILE = 'C:\\Users\\x\\AppData\\Local\\REDsave\\server\\redsave-mcp.cjs';
+// REDsave's server takes its settings as arguments after its file.
+const ARGS = [FILE, '--saves', 'C:\\Users\\x\\Saved Games\\CD Projekt Red\\Cyberpunk 2077'];
+const ARGLINE = ARGS.map((a) => `"${a}"`).join(' ');
+
+test('nothing found on a clean PC; each assistant by its command or by its settings folder', async () => {
+  const home = scratch();
+  try {
+    assert.deepEqual(await findAssistants(home, commands([]).run), []);
+    fs.mkdirSync(path.join(home, '.codex'));
+    const one = await findAssistants(home, commands([]).run);
+    assert.deepEqual(one.map((a) => [a.id, a.cli]), [['codex', false]]);
+    assert.match(stateOf(one[0]), /codex command is not on the PATH/);
+    const both = await findAssistants(home, commands(['claude', 'codex']).run);
+    assert.deepEqual(both.map((a) => [a.id, a.cli]), [['claude', true], ['codex', true]]);
+  } finally { fs.rmSync(home, { recursive: true, force: true }); }
+});
+
+test('how each reaches REDsave: for every session, in this folder only, or through a plugin', async () => {
+  const home = scratch();
+  try {
+    write(path.join(home, '.claude.json'), { mcpServers: { redsave: {} }, projects: { 'E:/Mods/Proj': { mcpServers: { redsave: {} } } } });
+    write(path.join(home, '.codex', 'config.toml'), '[mcp_servers.pencil]\ncommand = "x"\n\n[mcp_servers.redsave]\ncommand = "node"\n');
+    const [claude, codex] = await findAssistants(home, commands(['claude', 'codex']).run, 'e:\\mods\\proj\\');
+    assert.deepEqual(claude.connected, { user: true, here: true, plugin: undefined });
+    assert.equal(stateOf(claude), 'connected');
+    assert.deepEqual(codex.connected, { user: true, here: false });
+
+    // A plugin counts only when it is installed, enabled, and carries a server of this name.
+    const dir = path.join(home, '.claude', 'plugins', 'cache', 'edgemodders', 'edge', '0.3.0');
+    write(path.join(home, '.claude', 'plugins', 'installed_plugins.json'), { version: 2, plugins: { 'edge@edgemodders': [{ scope: 'user', installPath: dir }] } });
+    write(path.join(dir, '.claude-plugin', 'plugin.json'), { name: 'edge', mcpServers: { rednode: {}, redcode: {} } });
+    write(path.join(home, '.claude', 'settings.json'), { enabledPlugins: { 'edge@edgemodders': true } });
+    assert.equal(pluginWith(home, 'redsave'), undefined, 'installed and enabled, but without redsave');
+    write(path.join(dir, '.claude-plugin', 'plugin.json'), { name: 'edge', mcpServers: { rednode: {}, redsave: {} } });
+    assert.equal(pluginWith(home, 'redsave'), 'plugin:edge:redsave');
+    write(path.join(home, '.claude', 'settings.json'), { enabledPlugins: { 'edge@edgemodders': false } });
+    assert.equal(pluginWith(home, 'redsave'), undefined, 'not enabled');
+    write(path.join(home, '.claude', 'settings.json'), { enabledPlugins: { 'edge@edgemodders': true } });
+    write(path.join(dir, '.claude-plugin', 'plugin.json'), { name: 'edge', mcpServers: './.mcp.json' });
+    write(path.join(dir, '.mcp.json'), { mcpServers: { redsave: {} } });
+    assert.equal(pluginWith(home, 'redsave'), 'plugin:edge:redsave', 'servers in a file the manifest names');
+    const [withPlugin] = await findAssistants(home, commands(['claude']).run);
+    assert.match(stateOf(withPlugin), /connected twice: by the EDGE plugin \(plugin:edge:redsave\) and by an entry of its own/, 'its own entry is in .claude.json too');
+    write(path.join(home, '.claude.json'), {});
+    const [pluginOnly] = await findAssistants(home, commands(['claude']).run);
+    assert.equal(stateOf(pluginOnly), 'connected by the EDGE plugin (plugin:edge:redsave)');
+  } finally { fs.rmSync(home, { recursive: true, force: true }); }
+});
+
+test("connecting runs each assistant's own command, after taking the earlier registrations away", async () => {
+  assert.equal(addLine('claude', { command: 'C:\\Code\\Code.exe', env: { ELECTRON_RUN_AS_NODE: '1' } }, ARGS), `claude mcp add --scope user redsave -e ELECTRON_RUN_AS_NODE=1 -- "C:\\Code\\Code.exe" ${ARGLINE}`);
+  assert.equal(addLine('codex', NODE, ARGS), `codex mcp add redsave -- "node" ${ARGLINE}`);
+
+  const claude = { id: 'claude' as const, name: 'Claude Code', cli: true, connected: { user: true, here: true } };
+  const c = commands(['claude']);
+  const done = await connect(claude, c.run, NODE, ARGS, 'E:\\Mods\\Proj');
+  assert.ok(done.ok);
+  assert.deepEqual(c.ran, [
+    { line: 'claude mcp remove --scope user redsave', cwd: undefined },
+    { line: 'claude mcp remove --scope local redsave', cwd: 'E:\\Mods\\Proj' },
+    { line: `claude mcp add --scope user redsave -- "node" ${ARGLINE}`, cwd: undefined },
+  ]);
+  assert.deepEqual(done.removed, ['for every session', 'in this folder']);
+
+  const codex = { id: 'codex' as const, name: 'Codex', cli: true, connected: { user: false, here: false } };
+  const x = commands(['codex']);
+  assert.ok((await connect(codex, x.run, NODE, ARGS)).ok);
+  assert.deepEqual(x.ran.map((r) => r.line), [`codex mcp add redsave -- "node" ${ARGLINE}`], 'nothing to remove first');
+});
+
+test('connecting refuses, and says why: a plugin has it, a %VARIABLE% path, no command, or the add failed after a remove', async () => {
+  const c = commands(['claude']);
+  const plugin = await connect({ id: 'claude', name: 'Claude Code', cli: true, connected: { user: false, here: false, plugin: 'plugin:edge:redsave' } }, c.run, NODE, ARGS);
+  assert.ok(!plugin.ok && /already connects REDsave to Claude Code \(plugin:edge:redsave\)/.test(plugin.said) && /run every tool twice/.test(plugin.said));
+  // Connected twice, by the plugin and by an entry of its own: said, and the remove line only offered to copy.
+  const twice = { id: 'claude' as const, name: 'Claude Code', cli: true, connected: { user: true, here: false, plugin: 'plugin:edge:redsave' } };
+  assert.match(stateOf(twice), /^connected twice: by the EDGE plugin \(plugin:edge:redsave\) and by an entry of its own$/);
+  const both = await connect(twice, c.run, NODE, ARGS);
+  assert.ok(!both.ok && /runs twice/.test(both.said) && /Nothing was changed/.test(both.said));
+  assert.equal(both.copy, 'claude mcp remove --scope user redsave');
+  const hereToo = { ...twice, connected: { user: false, here: true, plugin: 'plugin:edge:redsave' } };
+  assert.match(stateOf(hereToo), /and by an entry of its own in this folder$/);
+  const local = await connect(hereToo, c.run, NODE, ARGS, 'E:\\Mods\\Proj');
+  assert.equal(local.copy, 'claude mcp remove --scope local redsave');
+  assert.match(local.said, /\(the local one in this folder\)/);
+  const bothScopes = await connect({ ...twice, connected: { user: true, here: true, plugin: 'plugin:edge:redsave' } }, c.run, NODE, ARGS, 'E:\\Mods\\Proj');
+  assert.equal(bothScopes.copy, 'claude mcp remove --scope user redsave\nclaude mcp remove --scope local redsave', 'two lines, no &&: PowerShell 5.1 refuses it');
+  const percent = await connect({ id: 'codex', name: 'Codex', cli: true, connected: { user: false, here: false } }, c.run, NODE, ['%LOCALAPPDATA%\\REDsave\\server\\redsave-mcp.cjs']);
+  assert.ok(!percent.ok && /unexpanded variable/.test(percent.said));
+  const inArg = await connect({ id: 'codex', name: 'Codex', cli: true, connected: { user: false, here: false } }, c.run, NODE, [FILE, '--saves', '%USERPROFILE%\\Saved Games']);
+  assert.ok(!inArg.ok && /unexpanded variable in it \(%USERPROFILE%/.test(inArg.said), "REDsave's arguments are checked too");
+  const none = await connect({ id: 'claude', name: 'Claude Code', cli: false, connected: { user: false, here: false } }, c.run, NODE, ARGS);
+  assert.ok(!none.ok && /isn't on the PATH \(Claude Code's VS Code extension keeps its own\)/.test(none.said));
+  assert.deepEqual(c.ran, [], 'nothing was run for any of these');
+
+  const f = commands(['codex'], [/^codex mcp add/]);
+  const failed = await connect({ id: 'codex', name: 'Codex', cli: true, connected: { user: true, here: false } }, f.run, NODE, ARGS);
+  assert.ok(!failed.ok);
+  assert.match(failed.said, /Codex didn't take the server: refused\. REDsave's earlier registration \(for every session\) was removed before, so Codex has none now/);
+});

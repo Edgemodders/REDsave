@@ -319,6 +319,17 @@ Two EDGE rules from the owner's answers of 2026-12-25 (through EDGEweb): the fun
 
 After the test, tell Claude which steps passed and anything that looked wrong.
 
+### Connect an Assistant, one row per assistant (0.3.2)
+
+Built on 2026-12-26 from EDGEfx's pattern (main 8b0103a, `src/connect.ts` copied as REDsave's own; the owner's yes the same day, through EDGEweb). The unit tests (`test/connect.test.ts`, a scratch home and stand-in commands) cover finding each assistant, its state, the plugin and the twice-connected case, the remove lines on two lines, and the refusals. Install the 0.3.2 build (Extensions view, **...**, **Install from VSIX...**). These steps change no settings: none picks a Connect row.
+
+1. In the Saves view's **...** menu, last, **Connect an Assistant (MCP)...**. Look: is there a **Connect Claude Code** row with its state beside it (for you likely "connected", from 0.3.0's test), and a **Connect Codex** row only if Codex is on this PC?
+2. Below them, a **Copy the Claude Code command** row (and one for Codex if it showed), then **Copy a JSON entry** and **Reveal the server file**, last.
+3. Pick **Copy the Claude Code command** and paste it into a text editor, not a terminal: one line, `claude mcp add --scope user redsave -- ...`, naming the server file and REDsave's folders.
+4. Open the list again and press Esc: nothing changes.
+
+After the test, tell Claude which steps passed and anything that looked wrong.
+
 ### One Clear button (0.3.1)
 
 The EDGE rule for side bar views, the owner's word of 2026-12-23 through EDGEweb: a view shows one Clear button at a time; with a filter and a search both on, it clears the filter first, then the search (EDGEhack 9bab916 is the model). Install `redsave-0.3.1.vsix` (Extensions view, **...**, **Install from VSIX...**), then run **Developer: Reload Window**. Reading only.

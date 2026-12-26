@@ -21,6 +21,7 @@ How to keep it (the Edgemodders convention):
 
 - The funnel is filled while a filter is on, as in every EDGE tool.
 - A row you fold while a filter is on stays folded, also after you clear the filter, as in every EDGE tool.
+- **Connect an Assistant (MCP)...** has a **Connect** row for each assistant found on the PC, Claude Code and Codex, each through its own command, with its state beside it (connected, connected in this folder only, connected by the EDGE plugin, or its command not on the PATH), then a copy row for each, then **Copy a JSON entry** and **Reveal the server file**, as in every EDGE tool. When the EDGE plugin already carries REDsave's server, nothing is added beside it, since every tool would run twice; when both are there, it says so and offers the remove line to copy, never removing anything itself.
 - The Saves view shows one Clear button at a time, as every EDGE tool: with both a filter and a search on, it clears the filter first, then the search. Each can still be cleared alone from the command palette.
 
 ## 0.3.0 (2026-12-21)
