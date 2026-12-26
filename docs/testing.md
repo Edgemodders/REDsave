@@ -306,6 +306,8 @@ After the test, tell Claude which steps passed and anything that looked wrong.
 
 **Result, 2026-12-21:** passed by the owner, all 9 steps (the dashboard's RS4), with two changes asked: the clear buttons' icons did not match the other EDGE tools' (the build had a crossed magnifier and a filled funnel; the owner wants REDcode's Game Assets clear icon, clear-all, for both), and the Saves page's tab opened from a save did not come back after a window reload. Both mended the same day (7c5fb11): the icons as REDcode's, and the Saves page and a loadout's tab restored by VS Code after a reload, with their search and scope. The steps above now name the new icons and the reload.
 
+**Step 8's look, 2026-12-26:** the owner answered "Yes" (each button yellow when pointed at, with a short flash on the click), on EDGEweb's Overnight Results page. On a view with both a search and a filter on, the owner pointed to the one shared Clear button, as 0.3.1 built it.
+
 ### The filled funnel, and folds under a filter (0.3.2)
 
 Two EDGE rules from the owner's answers of 2026-12-25 (through EDGEweb): the funnel is filled while a filter is on, in every tool; and a row folded by hand while a filter is on stays folded, also after the filter is cleared. Install `redsave-0.3.2.vsix` (Extensions view, **...**, **Install from VSIX...**), then run **Developer: Reload Window**. Reading only.
