@@ -335,11 +335,11 @@ After the test, tell Claude which steps passed and anything that looked wrong.
 
 The steps that write the real settings files, the owner's own (EDGEweb's pattern, point 13). Each Connect row for an app writes REDsave's entry into that app's settings file, after keeping a copy of the file beside it (`<file>.<date and time>.redsave-backup`), and changes nothing else in it. Install the same 0.3.2 build. Pick only the apps you want REDsave in; a backup lets you put a file back as it was.
 
-1. **Connect an Assistant (MCP)...**, pick **Connect Claude Desktop**. A message says REDsave is connected, names the file (`%APPDATA%\Claude\claude_desktop_config.json`) and the backup beside it. Quit Claude Desktop from its icon by the clock, start it again, and ask it to find your newest save in Dogtown: it answers from REDsave.
-2. The same for any of **Gemini CLI**, **Cursor**, **Windsurf** and **OpenCode** you use: each message names its file and backup, and says how that app takes the new entry.
-3. Open one of those files: REDsave's entry is there, and every entry that was there before still is.
-4. **Connect an Assistant (MCP)...** again: those rows now say **connected**.
-5. If an app's file has comments in it (OpenCode's `.jsonc` may), its Connect row says REDsave left it as it is, with **Copy the Entry**: nothing was written. Note it.
+1. In the Saves view's **...** menu, **Connect an Assistant (MCP)...**, pick **Connect Claude Desktop**. A message says REDsave is connected, names the file (`%APPDATA%\Claude\claude_desktop_config.json`) and the backup beside it. The name REDsave shows once.
+2. Quit Claude Desktop from its icon by the clock, start it again, and ask it to find your newest save in Dogtown: it answers from REDsave.
+3. The same for any of **Gemini CLI**, **Cursor**, **Windsurf** and **OpenCode** you use: each message names its file and backup, and says how that app takes the new entry.
+4. Open one of those files. Look: is REDsave's entry there, with every entry that was there before still in it?
+5. **Connect an Assistant (MCP)...** again: those rows now say connected. If an app's file has comments in it (OpenCode's `.jsonc` may), its row instead said REDsave left it as it is, with **Copy the Entry**, and wrote nothing: note it.
 
 To take an app's entry out again: close the app, delete the file, and rename the backup to the file's name (or remove the `redsave` entry by hand).
 
