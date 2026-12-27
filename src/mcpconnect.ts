@@ -13,7 +13,7 @@ import { exec, execFile } from "node:child_process";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { type Assistant, type Run, type Runner, SERVER, addLine, connect, findAssistants, stateOf } from "./connect";
+import { type Assistant, type Run, type Runner, SERVER, addLine, bareFolder, connect, findAssistants, stateOf, titled, withCommands } from "./connect";
 
 type Log = (line: string) => void;
 
@@ -90,16 +90,17 @@ function runner(): Promise<Runner> {
  */
 export async function connectAssistant(context: vscode.ExtensionContext, out: vscode.OutputChannel, serverArgs: string[]): Promise<void> {
   const log: Log = (line) => out.appendLine(line);
-  installServer(context.extensionPath, log);
-  const file = serverFile();
-  if (!fs.existsSync(file)) {
+  if (!fs.existsSync(path.join(context.extensionPath, "dist", "mcp.js"))) {
     void vscode.window.showErrorMessage("REDsave: the MCP server file is missing. Reinstall REDsave, then try again.");
     return;
   }
+  const file = serverFile();
   const home = process.env.REDSAVE_CONNECT_HOME || os.homedir();
   const folder = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
-  const shell: Run = (line, cwd) =>
+  const plain: Run = (line, cwd) =>
     new Promise((resolve) => exec(line, { windowsHide: true, timeout: 60000, ...(cwd ? { cwd } : {}) }, (err, stdout, stderr) => resolve({ ok: !err, out: `${stdout}${stderr}`.trim() })));
+  // claude and codex found where their installers put them when the PATH does not have them.
+  const shell = await withCommands(home, plain);
   const [run, found] = await Promise.all([runner(), findAssistants(home, shell, folder)]);
   const args = [file, ...serverArgs];
   const editorsNode = run.command === process.execPath;
@@ -118,19 +119,33 @@ export async function connectAssistant(context: vscode.ExtensionContext, out: vs
             ? "Every tool runs twice. Pick it for the line that removes REDsave's own entry, leaving the plugin's."
             : a.connected.plugin
               ? `Nothing to do: the plugin brings REDsave's tools to ${a.name}. A second registration would run every tool twice.`
-              : `Registers REDsave for every ${a.name} session, replacing an older registration. Then start a new ${a.name} session and ask it to find a save.`,
+              : a.config
+                ? `Writes REDsave's entry into ${a.config}, after keeping a copy of the file beside it. Every other entry stays.`
+                : `Registers REDsave for every ${a.name} session, replacing an older registration. Then start a new ${a.name} session and ask it to find a save.`,
         act: "connect",
         who: a,
       }),
     ),
     ...found
       .filter((a) => !a.connected.plugin)
-      .map((a): Row => ({ label: `$(terminal) Copy the ${a.name} command`, description: "to run it yourself", detail: "The same registration, as one line to paste in a terminal.", act: "copy", who: a })),
+      .map(
+        (a): Row =>
+          a.config
+            ? { label: `$(json) Copy the ${a.name} entry`, description: "to add it yourself", detail: `The same entry, to paste into ${path.basename(a.config)}.`, act: "copy", who: a }
+            : { label: `$(terminal) Copy the ${a.name} command`, description: "to run it yourself", detail: "The same registration, as one line to paste in a terminal.", act: "copy", who: a },
+      ),
     { label: "$(json) Copy a JSON entry", description: "for other MCP clients", detail: "The server entry for a client's MCP settings file.", act: "json" },
     { label: "$(file) Reveal the server file", description: file, detail: "Any MCP client can run it with Node 20 or later, with the arguments in the JSON entry.", act: "reveal" },
   ];
   const picked = await vscode.window.showQuickPick(rows, { title: "REDsave: Connect an Assistant (MCP)", placeHolder: inEditor });
   if (!picked) return;
+  // Put in place only now, for the pick that uses it: an F5 window opening the list does not change the server the
+  // modder's assistant runs (EDGEfx's e7bebd5).
+  installServer(context.extensionPath, log);
+  if (!fs.existsSync(file)) {
+    void vscode.window.showErrorMessage(`REDsave: the MCP server could not be put at ${file}. The output says why.`);
+    return;
+  }
   const node = editorsNode ? " It runs with VS Code's own Node, since Node 20 or later isn't on the PATH: connect again if VS Code moves." : "";
 
   if (picked.act === "reveal") {
@@ -138,7 +153,7 @@ export async function connectAssistant(context: vscode.ExtensionContext, out: vs
     return;
   }
   if (picked.act === "json") {
-    await vscode.env.clipboard.writeText(JSON.stringify({ [SERVER]: { command: run.command, args, ...(Object.keys(run.env).length ? { env: run.env } : {}) } }, null, 2));
+    await vscode.env.clipboard.writeText(JSON.stringify({ [SERVER]: { command: run.command, args: args.map(bareFolder), ...(Object.keys(run.env).length ? { env: run.env } : {}) } }, null, 2));
     void vscode.window.showInformationMessage(`Copied the JSON entry for REDsave's server.${node}`);
     return;
   }
@@ -146,12 +161,12 @@ export async function connectAssistant(context: vscode.ExtensionContext, out: vs
   const line = addLine(a.id, run, args);
   if (picked.act === "copy") {
     await vscode.env.clipboard.writeText(line);
-    void vscode.window.showInformationMessage(`Copied. Paste it in a terminal, then start a new ${a.name} session.${node}`);
+    void vscode.window.showInformationMessage(a.config ? `Copied. Add it to ${a.config}, then start ${a.name} again.${node}` : `Copied. Paste it in a terminal, then start a new ${a.name} session.${node}`);
     log(`MCP: ${line}`);
     return;
   }
 
-  log(`MCP: ${line}`);
+  log(a.config ? `MCP: REDsave's entry for ${a.config}` : `MCP: ${line}`);
   const result = await connect(a, shell, run, args, folder);
   if (result.removed.length) log(`MCP: removed REDsave's earlier registration with ${a.name} (${result.removed.join(", ")})`);
   log(`MCP: ${result.said}`);
@@ -165,10 +180,11 @@ export async function connectAssistant(context: vscode.ExtensionContext, out: vs
       return;
     }
     // Connected twice: the modder's own entry is theirs to remove, so the line is only copied.
-    if ((await vscode.window.showWarningMessage(`REDsave: ${result.said}`, "Copy the Remove Command")) === "Copy the Remove Command") await vscode.env.clipboard.writeText(result.copy);
+    if ((await vscode.window.showWarningMessage(titled(result.said), "Copy the Remove Command")) === "Copy the Remove Command") await vscode.env.clipboard.writeText(result.copy);
     return;
   }
-  const choice = await vscode.window.showWarningMessage(`REDsave: ${result.said}`, "Copy the Command", "Show Log");
-  if (choice === "Copy the Command") await vscode.env.clipboard.writeText(line);
+  const copyIt = a.config ? "Copy the Entry" : "Copy the Command";
+  const choice = await vscode.window.showWarningMessage(titled(result.said), copyIt, "Show Log");
+  if (choice === copyIt) await vscode.env.clipboard.writeText(result.copy ?? line);
   if (choice === "Show Log") out.show();
 }

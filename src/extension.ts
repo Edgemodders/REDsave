@@ -255,8 +255,10 @@ export function activate(context: vscode.ExtensionContext): void {
   names = new Names(store, "en-us", (line) => log.appendLine(line));
   library = new Library(libraryPath());
   const view = new SavesView();
-  // The MCP server at its fixed path (the Connect pattern), copied before the editor or Claude Code starts it.
-  installServer(context.extensionPath, (l) => log.appendLine(l));
+  // The MCP server at its fixed path (the Connect pattern), copied before the editor or Claude Code starts it: by an
+  // installed REDsave at each start, never by an F5 window, whose work in progress would then run in the modder's
+  // assistant (EDGEfx's e7bebd5, from EDGEfab's b90ce1d). Connect an Assistant puts it in place for a pick that uses it.
+  if (context.extensionMode !== vscode.ExtensionMode.Development) installServer(context.extensionPath, (l) => log.appendLine(l));
   const mcpChanged = new vscode.EventEmitter<void>();
   const tree = vscode.window.createTreeView("redsave.saves", { treeDataProvider: view });
   // Folders opened or closed by the player, kept so a filter or a search cleared gives them back.

@@ -68,7 +68,7 @@ REDsave has tools for an AI assistant such as Claude Code: it can find saves ("m
 
 | To | Do |
 |---|---|
-| Use it from Claude Code or Codex | In the Saves view's **...** menu, **Connect an Assistant (MCP)...**, then **Connect Claude Code** or **Connect Codex** (each shows whether it is connected already). **Copy the ... command** gives the same line to paste in a terminal yourself |
+| Use it from an AI assistant | In the Saves view's **...** menu, **Connect an Assistant (MCP)...**: a **Connect** row for each assistant on your PC (Claude Code, Codex, Claude Desktop, Gemini CLI, Cursor, Windsurf, OpenCode), each showing whether it is connected already. Claude Code and Codex are set up through their own commands; the others get REDsave's entry in their settings file, with a copy of the file kept beside it. **Copy the ...** rows give the same line or entry to add yourself |
 | Use it from an agent inside VS Code | Nothing to do: VS Code 1.101 and later give its agents REDsave's tools |
 
 Searching and looking need no permission. Every move, swap, clear or undo asks you first in Claude Code, and follows the same rules as REDsave itself: nothing is deleted, the game must be closed for moves into or out of its folder, and **Undo the Last Move** puts the last one back, whether you or the assistant made it. VS Code's side bar shows an assistant's changes by itself.
