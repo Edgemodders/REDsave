@@ -333,7 +333,7 @@ Built on 2026-12-26 from EDGEfx's pattern (main 8b0103a, `src/connect.ts` copied
 
 After the test, tell Claude which steps passed and anything that looked wrong.
 
-**Result, 2026-12-28:** steps 2 to 5 passed by EDGEweb's script run (RS9), on EDGEkit 1.143.4 with `REDSAVE_CONNECT_HOME` on a scratch home and no row picked: seven copy rows, then **Copy a JSON entry** and **Reveal the server file** last; the one-line `claude mcp add --scope user redsave -- "node" ...` with `--saves`, `--library` and `--store`; OpenCode's entry with `"type": "local"` and its command as a list; Esc changing nothing. Step 1 showed seven Connect rows, last in the **...** menu; its Look waits for the owner on EDGEweb's results page. Its words were changed after the run: a row not connected says nothing beside its name.
+**Result, 2026-12-28:** steps 2 to 5 passed by EDGEweb's script run (RS9), on EDGEkit 1.143.4 with `REDSAVE_CONNECT_HOME` on a scratch home and no row picked: seven copy rows, then **Copy a JSON entry** and **Reveal the server file** last; the one-line `claude mcp add --scope user redsave -- "node" ...` with `--saves`, `--library` and `--store`; OpenCode's entry with `"type": "local"` and its command as a list; Esc changing nothing. Step 1 showed seven Connect rows, last in the **...** menu; its Look waits for the owner on EDGEweb's results page. Its words were changed after the run: a row not connected says nothing beside its name. **Step 1's Look passed on 2026-12-28** (the owner on EDGEweb's Overnight Results, asked "Is there a Connect row for each assistant on this PC, each with its state beside it?": "Yes"), so **RS9 passed**.
 
 ### Connect an Assistant: the apps' settings files (0.3.2)
 
