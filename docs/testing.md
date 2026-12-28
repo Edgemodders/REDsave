@@ -319,17 +319,21 @@ Two EDGE rules from the owner's answers of 2026-12-25 (through EDGEweb): the fun
 
 After the test, tell Claude which steps passed and anything that looked wrong.
 
+**Result, 2026-12-28:** passed by EDGEweb's script run (RS8), all 4 steps, twice (Loadouts with `dogtow` then `dogtown`, Playthroughs with `noma` then `nomad`), on EDGEkit 1.143.4 with made-up saves and a scratch library: the funnel filled with its tooltip **Filter...**, the folded row stayed folded with a letter more, the outline back after Clear with the row still folded, and the same word opening it again.
+
 ### Connect an Assistant, one row per assistant (0.3.2)
 
 Built on 2026-12-26 from EDGEfx's pattern (main 8b0103a, `src/connect.ts` copied as REDsave's own; the owner's yes the same day, through EDGEweb), and on 2026-12-27 from its final version (e7bebd5): five more assistants found by their settings folder (Claude Desktop, Gemini CLI, Cursor, Windsurf, OpenCode; the owner's yes of 2026-12-27), claude and codex found off the PATH, a development build leaving the assistants' server file alone, and the name said once. The unit tests (`test/connect.test.ts`, a scratch home and stand-in commands, 66 with the rest) cover finding each assistant, its state, the plugin and the twice-connected case, the remove lines on two lines, each app's entry written with a backup and every other entry kept, a file with comments and a file that cannot be written left alone, REDsave's folders bare in every line and entry, and the refusals. Install the 0.3.2 build (Extensions view, **...**, **Install from VSIX...**). These steps change no settings: none picks a Connect row.
 
-1. In the Saves view's **...** menu, last, **Connect an Assistant (MCP)...**. Look: is there a **Connect** row for each assistant on this PC (on the dev PC: Claude Code, Codex, Claude Desktop, Gemini CLI, Cursor, Windsurf, OpenCode), each with its state beside it (Claude Code likely "connected", from 0.3.0's test)?
+1. In the Saves view's **...** menu, last, **Connect an Assistant (MCP)...**. Look: is there a **Connect** row for each assistant on this PC (on the dev PC: Claude Code, Codex, Claude Desktop, Gemini CLI, Cursor, Windsurf, OpenCode), the connected ones saying **connected** beside their name (Claude Code likely, from 0.3.0's test), and the others nothing? (Changed 2026-12-28: a row not connected shows no state, by the pattern's design; EDGEweb's run.)
 2. Below them, a copy row for each: **Copy the Claude Code command** and **Copy the Codex command**, then **Copy the Claude Desktop entry** and the other apps' entries, then **Copy a JSON entry** and **Reveal the server file**, last.
 3. Pick **Copy the Claude Code command** and paste it into a text editor, not a terminal: one line, `claude mcp add --scope user redsave -- ...`, naming the server file and REDsave's folders.
 4. Pick **Copy the OpenCode entry** and paste it too: `"mcp"` holding `"redsave"`, with `"type": "local"` and a `"command"` list of Node, the server file and REDsave's folders.
 5. Open the list again and press Esc: nothing changes.
 
 After the test, tell Claude which steps passed and anything that looked wrong.
+
+**Result, 2026-12-28:** steps 2 to 5 passed by EDGEweb's script run (RS9), on EDGEkit 1.143.4 with `REDSAVE_CONNECT_HOME` on a scratch home and no row picked: seven copy rows, then **Copy a JSON entry** and **Reveal the server file** last; the one-line `claude mcp add --scope user redsave -- "node" ...` with `--saves`, `--library` and `--store`; OpenCode's entry with `"type": "local"` and its command as a list; Esc changing nothing. Step 1 showed seven Connect rows, last in the **...** menu; its Look waits for the owner on EDGEweb's results page. Its words were changed after the run: a row not connected says nothing beside its name.
 
 ### Connect an Assistant: the apps' settings files (0.3.2)
 
