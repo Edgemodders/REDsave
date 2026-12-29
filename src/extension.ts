@@ -766,6 +766,8 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
     // The filled funnel while a filter is on (the owner's norm, 2026-12-25): the same command, its own icon.
     vscode.commands.registerCommand("redsave.filterChange", () => vscode.commands.executeCommand("redsave.filter")),
+    // The filled magnifier while a search is on (the EDGE rule of 2026-12-28): the same Search, its own icon.
+    vscode.commands.registerCommand("redsave.searchChange", () => vscode.commands.executeCommand("redsave.search")),
     vscode.commands.registerCommand("redsave.clearFilter", () => {
       viewState.filter = "";
       view.filterFolded.clear();

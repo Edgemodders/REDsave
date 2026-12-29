@@ -42,6 +42,15 @@
     "onWebviewPanel:redsave.loadout"
   ],
   "contributes": {
+    "icons": {
+      "redsave-search-filled": {
+        "description": "A search is on",
+        "default": {
+          "fontPath": "./media/edge-search-filled.ttf",
+          "fontCharacter": "\\E001"
+        }
+      }
+    },
     "viewsContainers": {
       "activitybar": [
         {
@@ -83,6 +92,12 @@
         "title": "Search...",
         "category": "REDsave",
         "icon": "$(search)"
+      },
+      {
+        "command": "redsave.searchChange",
+        "title": "Search...",
+        "category": "REDsave",
+        "icon": "$(redsave-search-filled)"
       },
       {
         "command": "redsave.clearSearch",
@@ -185,7 +200,12 @@
         },
         {
           "command": "redsave.search",
-          "when": "view == redsave.saves",
+          "when": "view == redsave.saves && !redsave.searched",
+          "group": "navigation@1"
+        },
+        {
+          "command": "redsave.searchChange",
+          "when": "view == redsave.saves && redsave.searched",
           "group": "navigation@1"
         },
         {
@@ -247,6 +267,10 @@
       "commandPalette": [
         {
           "command": "redsave.filterChange",
+          "when": "false"
+        },
+        {
+          "command": "redsave.searchChange",
           "when": "false"
         },
         {
