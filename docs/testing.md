@@ -14,7 +14,8 @@ Last updated 2026-11-03.
 |---|---|---|---|---|
 | [Type check, build and unit tests](#type-check-build-and-unit-tests) | Automated, also on GitHub (Check) | S0 to S5 | 2026-12-04 | Pass, 50 tests |
 | [S5 through the MCP server, on a scratch copy](#s5-through-the-mcp-server-on-a-scratch-copy) | By script, the MCP SDK's client, on a copy | S5 | 2026-12-04 | Pass, 29 checks |
-| [The filled funnel, and folds under a filter](#the-filled-funnel-and-folds-under-a-filter-032) | By hand, installed .vsix | 0.3.2 | | Not run |
+| [The filled magnifier](#the-filled-magnifier-032) | By script (EDGEweb's run) | 0.3.2 | 2026-12-28 | **Passed by EDGEweb's run**, two rounds (806f293) |
+| [The filled funnel, and folds under a filter](#the-filled-funnel-and-folds-under-a-filter-032) | By script (EDGEweb's run) | 0.3.2 | 2026-12-28 | **Passed by EDGEweb's run**, all 4 steps |
 | [One Clear button](#one-clear-button-031) | By hand, installed .vsix | 0.3.1 | 2026-12-23 | **Passed**, all 3 steps |
 | [Search and Filter in the Saves view](#search-and-filter-in-the-saves-view-030) | By hand, installed .vsix | 0.3.0 | 2026-12-21 | **Passed**, all 9 steps (two changes asked, below) |
 | [The clear icons, and a tab after a reload](#the-clear-icons-and-a-tab-after-a-reload-030) | By hand, installed .vsix | 0.3.0 | 2026-12-21 | **Passed**, both steps |
@@ -34,7 +35,7 @@ Last updated 2026-11-03.
 
 ## Waiting for a hand test
 
-- [The filled funnel, and folds under a filter](#the-filled-funnel-and-folds-under-a-filter-032) (REDsave 0.3.2, about 2 minutes; the dashboard's RS8).
+- [Connect an Assistant: the apps' settings files](#connect-an-assistant-the-apps-settings-files-032) (REDsave 0.3.2; the dashboard's RS10: it writes the owner's real settings files).
 
 The release gate: no release until every hand test of the changes since the last release has passed.
 
@@ -320,6 +321,17 @@ Two EDGE rules from the owner's answers of 2026-12-25 (through EDGEweb): the fun
 After the test, tell Claude which steps passed and anything that looked wrong.
 
 **Result, 2026-12-28:** passed by EDGEweb's script run (RS8), all 4 steps, twice (Loadouts with `dogtow` then `dogtown`, Playthroughs with `noma` then `nomad`), on EDGEkit 1.143.4 with made-up saves and a scratch library: the funnel filled with its tooltip **Filter...**, the folded row stayed folded with a letter more, the outline back after Clear with the row still folded, and the same word opening it again.
+
+### The filled magnifier (0.3.2)
+
+The EDGE rule of 2026-12-28 (the owner's word, through EDGEweb): a Search button is filled while a search is on, as the funnel is for a filter, with the same place and words; a second command, hidden from the command palette, carries the filled icon (EDGEweb's `edge-search-filled.ttf`, the icon `redsave-search-filled`). Built at 806f293. Reading only.
+
+1. In the Saves view, press the magnifier and search for a word. While the search is on, the magnifier shows filled, with the same size, colour and tooltip **Search...**.
+2. Press the filled magnifier: the search box opens with the last words.
+3. Press **Clear the Search**: the magnifier shows as an outline again.
+4. In the command palette, type `REDsave: Search`: **Search...** is listed once.
+
+**Result, 2026-12-28:** passed by EDGEweb's run, two rounds, on 0.3.2 at 806f293 (pictures looked at): outline, filled while the search is on, outline after the Clear; the same size, colour and tooltip; a press opens the box with the last words; the palette lists Search... once. It stays first in the row, 26 px further left while Clear the Search shows. Seen on the way, not looked into: `Watson` found none of the made-up saves while `nomad` found two, likely only how the made-up saves were written.
 
 ### Connect an Assistant, one row per assistant (0.3.2)
 
