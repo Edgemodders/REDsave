@@ -353,9 +353,9 @@ The steps that write the real settings files, the owner's own (EDGEweb's pattern
 
 1. In the Saves view's **...** menu, **Connect an Assistant (MCP)...**, pick **Connect Claude Desktop**. A message says REDsave is connected, names the file (`%APPDATA%\Claude\claude_desktop_config.json`) and the backup beside it. The name REDsave shows once.
 2. Quit Claude Desktop from its icon by the clock, start it again, and ask it to find your newest save in Dogtown: it answers from REDsave.
-3. The same for any of **Gemini CLI**, **Cursor**, **Windsurf** and **OpenCode** you use: each message names its file and backup, and says how that app takes the new entry.
-4. Open one of those files. Look: is REDsave's entry there, with every entry that was there before still in it?
-5. **Connect an Assistant (MCP)...** again: those rows now say connected. If an app's file has comments in it (OpenCode's `.jsonc` may), its row instead said REDsave left it as it is, with **Copy the Entry**, and wrote nothing: note it.
+3. ~~The same for any of **Gemini CLI**, **Cursor**, **Windsurf** and **OpenCode** you use~~: **skipped, not tried** (the owner has none of them, 2026-12-30: "I don't have any of those, we can skip"; Codex likewise).
+4. Open Claude Desktop's file. Look: is REDsave's entry there, with every entry that was there before still in it?
+5. **Connect an Assistant (MCP)...** again: the Claude Desktop row now says connected.
 
 To take an app's entry out again: close the app, delete the file, and rename the backup to the file's name (or remove the `redsave` entry by hand).
 
